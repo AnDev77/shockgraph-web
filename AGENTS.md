@@ -1,6 +1,6 @@
 # ShockGraph 웹 개발 기준
 
-- 최신 우선순위: `docs/current-product-direction.md`와 `docs/daily-work-plan.md`를 따른다. CAMT·SPCX·AVGO를 대표 종목으로 두고 미국 종목 검색을 별도로 확장한다. 연구는 별도 검증하며 공개 화면의 선행 조건이 아니다. 구조·화면·검증 계획은 `docs/rag-briefing-architecture.md`를 읽는다.
+- 최신 우선순위: `docs/current-product-direction.md`, `docs/design/company-insights-2026-11-30.md`, `docs/daily-work-plan.md`를 따른다. 첫 공개는 공시 요약·채팅, 향후 기업별 월가 목표가로 확장한다. 왼쪽 주 메뉴·기업당 한 줄·기업 상세 안의 공시 선택이 최신 화면 방향이다. 연구는 첫 배포 이후로 미룬다. 현재 디자인 자료 기록은 구현·배포 승인이 아니다. 기존 카탈로그를 초안 표본으로 축소하지 않는다. `docs/rag-briefing-architecture.md`의 오래된 화면 설계보다 최신 사용자 결정이 우선이다.
 
 - 매 작업 시작 시 원격 main·열린 PR·미커밋 변경을 확인한 뒤 `docs/daily-work-plan.md`, 최신 중간 평가, 배포 점검표를 읽는다. 최신 사용자 결정이 우선이며 문서 기준일·커밋으로 현재 계획을 식별한다.
 - 분기점에서만 질문한다. 일반적인 구현·시험·문서화는 그날 할당한 범위를 끝까지 수행하고, 외부 입력이나 사용자 결정이 필요한 지점과 독립 작업을 구분한다.
