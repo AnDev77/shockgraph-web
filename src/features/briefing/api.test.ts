@@ -29,4 +29,20 @@ describe("CAMT Java briefing endpoint", () => {
     vi.stubEnv("VITE_BRIEFING_API_BASE_URL", "");
     await expect(getBriefing("CAMT", new AbortController().signal)).rejects.toThrow("브리핑 API 주소");
   });
+
+  it("requests 30 days only explicitly and preserves that period for a saved response", async () => {
+    vi.stubEnv("VITE_BRIEFING_API_BASE_URL", "/api/v1/briefings");
+    const fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => ({
+      symbol: "CAMT", status: "ready", stance: "withheld", freshness: "stale",
+      generated_at: "2026-12-01T00:00:00Z",
+      summary: [{ text: "합성 과거 공시 요약", citation_ids: ["c"] }],
+      bullish_factors: [], bearish_factors: [], change_conditions: [],
+      citations: [{ id: "c", title: "SEC 공시", url: "https://www.sec.gov/Archives/example.htm",
+        published_at: "2026-11-04T00:00:00Z" }],
+    }) });
+    vi.stubGlobal("fetch", fetch);
+    expect(await getBriefing("CAMT", new AbortController().signal, "30d"))
+      .toMatchObject({ status: "ready", window: "30d", freshness: "stale" });
+    expect(String(fetch.mock.calls.at(0)?.[0])).toContain("/CAMT?window=30d");
+  });
 });

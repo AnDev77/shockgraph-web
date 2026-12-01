@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
+import { useSearchParams } from "react-router";
 import { briefingEnabled, getBriefing } from "./api";
-import type { Briefing } from "./schemas";
+import type { Briefing, BriefingWindow } from "./schemas";
 import styles from "./BriefingPanel.module.css";
 import { SaveInsight } from "../saved/SaveInsight";
 
@@ -44,14 +45,15 @@ export function BriefingDocument({ data }: { data: ReadyBriefing }) {
         <time dateTime={source.published_at}>{date.format(new Date(source.published_at))}</time>
       </li>)}</ol>
     </details>
-    <p className={styles.muted}>최근 7일 자료에 대한 AI 해석입니다. 미래 주가를 예측한 결과가 아닙니다.</p>
+    <p className={styles.muted}>최근 {data.window === "30d" ? 30 : 7}일 자료에 대한 AI 해석입니다. 미래 주가를 예측한 결과가 아닙니다.</p>
   </>;
 }
 
-function ConnectedBriefing({ symbol }: { symbol: string }) {
+function ConnectedBriefing({ symbol, window }: { symbol: string; window: BriefingWindow }) {
+  const days = window === "30d" ? 30 : 7;
   const query = useQuery({
-    queryKey: ["briefing", symbol, "7d"],
-    queryFn: ({ signal }) => getBriefing(symbol, signal),
+    queryKey: ["briefing", symbol, window],
+    queryFn: ({ signal }) => getBriefing(symbol, signal, window),
     staleTime: 60_000,
     retry: false,
   });
@@ -60,7 +62,7 @@ function ConnectedBriefing({ symbol }: { symbol: string }) {
   const message = query.isError || query.data.status === "failed"
     ? "브리핑을 불러오지 못했어요."
     : query.data.status === "pending" ? "브리핑을 준비하고 있어요."
-      : "최근 7일 소식을 판단하기에 확인된 자료가 부족해요.";
+      : `최근 ${days}일 소식을 판단하기에 확인된 자료가 부족해요.`;
   return <div className={styles.state}>
     <p role="status">{message}</p>
     <button type="button" disabled={query.isFetching} onClick={() => void query.refetch()}>
@@ -70,10 +72,19 @@ function ConnectedBriefing({ symbol }: { symbol: string }) {
 }
 
 export function BriefingPanel({ symbol }: { symbol: string }) {
+  const [params, setParams] = useSearchParams();
+  const window: BriefingWindow = params.get("window") === "30d" ? "30d" : "7d";
   return <section className={styles.panel} aria-labelledby="briefing-title" id="briefing">
-    <div className={styles.heading}><h2 id="briefing-title">AI 브리핑</h2><span>최근 7일</span></div>
+    <div className={styles.heading}><h2 id="briefing-title">AI 브리핑</h2>
+      <select className={styles.window} aria-label="브리핑 조회 기간" value={window} onChange={(event) => {
+        const next = new URLSearchParams(params);
+        if (event.target.value === "30d") next.set("window", "30d");
+        else next.delete("window");
+        setParams(next);
+      }}><option value="7d">최근 7일</option><option value="30d">최근 30일</option></select>
+    </div>
     {briefingEnabled()
-      ? <ConnectedBriefing symbol={symbol} />
+      ? <ConnectedBriefing symbol={symbol} window={window} />
       : <div className={styles.state}><strong>아직 공개된 브리핑이 없어요</strong>
         <p>공시와 회사 발표를 확인한 뒤 요약과 출처를 이곳에 표시할 예정이에요.</p></div>}
   </section>;

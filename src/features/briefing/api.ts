@@ -1,4 +1,4 @@
-import { parseBriefing } from "./schemas";
+import { parseBriefing, type BriefingWindow } from "./schemas";
 
 // The instrument catalog decides which symbols support briefing. A deployment may explicitly disable reads.
 export const briefingEnabled = () => import.meta.env.VITE_BRIEFING_ENABLED !== "false";
@@ -14,7 +14,8 @@ function briefingBase() {
   return "/api/v1/briefings";
 }
 
-function endpoint(symbol: string) {
+function endpoint(symbol: string, range: BriefingWindow) {
+  if (range !== "7d" && range !== "30d") throw new Error("브리핑 조회 기간을 확인해 주세요.");
   const base = briefingBase();
   const url = new URL(base, window.location.origin);
   if ((!/^\/(?!\/)/.test(base) && url.protocol !== "https:") ||
@@ -23,17 +24,19 @@ function endpoint(symbol: string) {
     throw new Error("브리핑 API 주소를 확인해 주세요.");
   }
   url.pathname = `${url.pathname.replace(/\/$/, "")}/${encodeURIComponent(symbol)}`;
-  url.searchParams.set("window", "7d");
+  url.searchParams.set("window", range);
   return url;
 }
 
-export async function getBriefing(symbol: string, signal: AbortSignal) {
-  const response = await fetch(endpoint(symbol), {
+export async function getBriefing(symbol: string, signal: AbortSignal, range: BriefingWindow = "7d") {
+  const response = await fetch(endpoint(symbol, range), {
     headers: { Accept: "application/json" },
     credentials: "omit",
     cache: "no-store",
     signal: AbortSignal.any([signal, AbortSignal.timeout(10_000)]),
   });
   if (!response.ok) throw new Error("브리핑 연결 실패");
-  return parseBriefing(await response.json(), symbol);
+  const briefing = parseBriefing(await response.json(), symbol);
+  return briefing.status === "ready" && range === "30d"
+    ? parseBriefing({ ...briefing, window: range }, symbol) : briefing;
 }

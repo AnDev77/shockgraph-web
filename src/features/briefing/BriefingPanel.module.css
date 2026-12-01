@@ -17,6 +17,15 @@
   font-size: 17px;
   margin: 0;
 }
+.window {
+  padding: 7px 10px;
+  border: 1px solid var(--invest-line);
+  border-radius: 6px;
+  background: var(--invest-surface, #fff);
+  color: var(--invest-muted);
+  font: inherit;
+  font-size: 13px;
+}
 .heading span,
 .meta span,
 .muted,
