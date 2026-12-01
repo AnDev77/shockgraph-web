@@ -17,6 +17,8 @@ const state = z.object({
 const ready = z.object({
   symbol: z.string(),
   status: z.literal("ready"),
+  // Browser snapshot metadata records the explicitly requested source window.
+  window: z.enum(["7d", "30d"]).optional(),
   stance: z.enum(["bullish", "bearish", "mixed", "withheld"]),
   summary: z.array(claim).min(1).max(3),
   bullish_factors: z.array(claim).max(6),
@@ -28,6 +30,7 @@ const ready = z.object({
 });
 
 export type Briefing = z.infer<typeof state> | z.infer<typeof ready>;
+export type BriefingWindow = "7d" | "30d";
 
 export function parseBriefing(input: unknown, symbol: string): Briefing {
   const result = z.union([ready, state]).parse(input);
