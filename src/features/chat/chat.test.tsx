@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-libra
 import { MemoryRouter, Route, Routes } from "react-router";
 import { SessionProvider, useSession } from "../auth/session";
 import { chatApi } from "./api";
-import { RoomPage } from "../../pages/RoomPage";
+import { RoomConversation } from "./Conversation";
 
 const fetchMock = vi.fn<typeof fetch>();
 const first = { id: 1, symbol: "QQQ", authorId: 7, content: "첫 의견", createdAt: "2026-11-02T09:00:00Z" };
@@ -20,12 +20,13 @@ function LoginFixture() {
 function page(withLogin = false) {
   return render(<MemoryRouter initialEntries={["/rooms/QQQ"]}><SessionProvider>
     {withLogin && <LoginFixture />}
-    <Routes><Route path="/rooms/:symbol" element={<RoomPage />} /></Routes>
+    <Routes><Route path="/rooms/:symbol" element={<RoomConversation symbol="QQQ" />} /></Routes>
   </SessionProvider></MemoryRouter>);
 }
 
 beforeEach(() => {
   vi.stubEnv("VITE_CHAT_ENABLED", "true");
+  vi.stubEnv("VITE_AUTH_ENABLED", "true");
   vi.stubEnv("VITE_CHAT_API_BASE_URL", "https://api.example.invalid/api/v1/finance/rooms");
   vi.stubGlobal("fetch", fetchMock);
   fetchMock.mockReset();

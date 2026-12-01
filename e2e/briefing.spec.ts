@@ -22,7 +22,7 @@ test("종목 전환과 다시 확인 후 검증된 출처만 표시한다", asyn
       citations: [{ id: "filing", title: "합성 공시", url: "https://example.invalid/filing", published_at: "2026-11-14T10:00:00Z" }],
     } });
   });
-  await page.goto("/");
+  await page.goto("/insights");
   await expect(page.getByRole("status")).toContainText("브리핑을 준비하고 있어요");
   briefingReady = true;
   await page.getByRole("button", { name: "다시 확인" }).click();
@@ -34,7 +34,7 @@ test("종목 전환과 다시 확인 후 검증된 출처만 표시한다", asyn
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => innerWidth));
   await page.getByRole("searchbox", { name: "기업 검색" }).fill("SPY");
   await page.locator(".desk-search-results").getByRole("link").click();
-  await expect(page.getByText("이 종목의 AI 브리핑은 아직 지원하지 않아요.")).toBeVisible();
+  await expect(page.getByText("아직 공개된 인사이트가 없어요.")).toBeVisible();
   expect(requests.every((path) => path.endsWith("/CAMT"))).toBe(true);
   await expect(page.getByText("합성 시험 문장")).toHaveCount(0);
 });

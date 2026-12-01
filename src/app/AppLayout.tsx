@@ -65,24 +65,25 @@ function Workspace() {
       </header>
       <div className="desk-shell">
         <nav className="desk-sidebar" aria-label="주요 메뉴">
+          <NavLink to="/" end>
+            <DeskIcon kind="insights" />홈
+          </NavLink>
           <NavLink
-            to="/"
-            end
+            to="/insights"
             className={({ isActive }) =>
-              isActive || pathname.startsWith("/assets") ? "active" : ""
+              isActive ||
+              pathname.startsWith("/assets/") ||
+              pathname.startsWith("/rooms/")
+                ? "active"
+                : ""
             }
           >
             <DeskIcon kind="insights" />
             인사이트
           </NavLink>
-          <NavLink
-            to="/chat"
-            className={({ isActive }) =>
-              isActive || pathname.startsWith("/rooms/") ? "active" : ""
-            }
-          >
-            <DeskIcon kind="chat" />
-            채팅
+          <NavLink to="/saved">
+            <DeskIcon kind="bookmark" />
+            저장한 인사이트
           </NavLink>
           <NavLink to="/watchlist">
             <DeskIcon kind="bookmark" />

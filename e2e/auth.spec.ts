@@ -1,4 +1,6 @@
+import { serveInstruments } from "./instruments-fixture";
 import { expect, test } from "@playwright/test";
+test.beforeEach(async ({page})=>{await serveInstruments(page)});
 
 test("토론방에서 이메일로 가입하고 돌아와 글을 쓴다", async ({ page }) => {
   const pageErrors: string[] = [];

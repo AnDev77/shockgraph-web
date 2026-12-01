@@ -30,13 +30,13 @@ test("기존 회원 목록을 건드리지 않고 브로드컴을 저장·삭제
   await expect(myList.getByRole("link")).toContainText("SPY");
   expect(writes).toEqual([]);
 
-  await page.getByRole("navigation", { name: "주요 메뉴" }).getByRole("link", { name: "인사이트" }).click();
+  await page.getByRole("navigation", { name: "주요 메뉴" }).getByRole("link", { name: "인사이트", exact: true }).click();
   await page.getByRole("group", { name: "종목 선택" }).getByRole("link", { name: /AVGO/ }).click();
   await page.getByRole("button", { name: "관심 종목에 추가" }).click();
   await expect(page.getByRole("button", { name: "관심 종목에서 제거" })).toBeVisible();
   await page.getByRole("navigation", { name: "주요 메뉴" }).getByRole("link", { name: "관심 기업" }).click();
   await expect(myList.getByRole("link", { name: /AVGO/ })).toBeVisible();
-  await page.getByRole("navigation", { name: "주요 메뉴" }).getByRole("link", { name: "인사이트" }).click();
+  await page.getByRole("navigation", { name: "주요 메뉴" }).getByRole("link", { name: "인사이트", exact: true }).click();
   await page.getByRole("group", { name: "종목 선택" }).getByRole("link", { name: /AVGO/ }).click();
   await page.getByRole("button", { name: "관심 종목에서 제거" }).click();
   await expect(page.getByRole("button", { name: "관심 종목에 추가" })).toBeVisible();

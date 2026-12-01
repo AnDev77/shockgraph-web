@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { briefingEnabled, getBriefing } from "./api";
 import type { Briefing } from "./schemas";
 import styles from "./BriefingPanel.module.css";
+import { SaveInsight } from "../saved/SaveInsight";
 
 type ReadyBriefing = Extract<Briefing, { status: "ready" }>;
 const labels = { bullish: "강세 우세", bearish: "약세 우세", mixed: "혼재", withheld: "판단 보류" };
@@ -19,7 +20,7 @@ function Claims({ items, citations }: { items: ReadyBriefing["summary"]; citatio
     </li>)}</ul>;
 }
 
-function BriefingResult({ data }: { data: ReadyBriefing }) {
+export function BriefingDocument({ data }: { data: ReadyBriefing }) {
   const groups = [
     ["강세 근거", data.bullish_factors],
     ["약세 근거", data.bearish_factors],
@@ -28,7 +29,7 @@ function BriefingResult({ data }: { data: ReadyBriefing }) {
   return <>
     <div className={styles.meta}>
       <strong className={styles.stance} data-stance={data.stance}>{labels[data.stance]}</strong>
-      <span>기준 시각 <time dateTime={data.generated_at}>{dateTime.format(new Date(data.generated_at))} KST</time></span>
+      <span>요약 생성 <time dateTime={data.generated_at}>{dateTime.format(new Date(data.generated_at))} KST</time></span>
     </div>
     {data.freshness === "stale" && <p className={styles.notice}>이전 브리핑입니다. 최신 자료가 반영되지 않았을 수 있어요.</p>}
     <h3>핵심 요약</h3>
@@ -55,7 +56,7 @@ function ConnectedBriefing({ symbol }: { symbol: string }) {
     retry: false,
   });
   if (query.isPending) return <p className={styles.notice} role="status">브리핑을 불러오는 중이에요.</p>;
-  if (!query.isError && query.data.status === "ready") return <BriefingResult data={query.data} />;
+  if (!query.isError && query.data.status === "ready") return <><SaveInsight briefing={query.data} /><BriefingDocument data={query.data} /></>;
   const message = query.isError || query.data.status === "failed"
     ? "브리핑을 불러오지 못했어요."
     : query.data.status === "pending" ? "브리핑을 준비하고 있어요."
