@@ -4,24 +4,22 @@ import { BriefingPanel } from "../features/briefing/BriefingPanel";
 import { isRoomSymbol } from "../features/market/assets";
 import { useCatalog, type Instrument } from "../features/market/catalog";
 import { Watchlist } from "../features/watchlist/Watchlist";
-import { TradingViewChart } from "../features/market/TradingViewChart";
+import { RoomConversation } from "../features/chat/Conversation";
 export function AssetContent({
   asset,
-  showChart = false,
+  conversation = false,
 }: {
   asset: Instrument;
-  showChart?: boolean;
+  conversation?: boolean;
 }) {
   const catalog = useCatalog();
-  const chartUrl = asset.chartSymbol
-    ? `https://www.tradingview.com/symbols/${asset.chartSymbol.replace(":", "-")}/`
-    : null;
+  const supported = asset.discussion && isRoomSymbol(asset.symbol);
   return (
     <>
       <div className="desk-detail-bar">
-        <span>기업 상세</span>
-        <Link to="/" className="desk-back">
-          ← 기업 목록
+        <span>기업 정보</span>
+        <Link to="/insights" className="desk-back">
+          ← 목록으로
         </Link>
       </div>
       <header className="desk-company">
@@ -33,68 +31,63 @@ export function AssetContent({
       </header>
       <div className="desk-detail-heading">
         <h2>{asset.symbol}</h2>
-        {catalog.connected && (
+        {catalog.connected && !conversation && (
           <Watchlist instruments={catalog.instruments} selected={asset} />
         )}
       </div>
-      <div className="desk-tabs">
-        <a href="#briefing" aria-current="location">
-          공시 요약
-        </a>
-        {showChart && chartUrl && <a href="#chart">차트</a>}
-      </div>
-      {asset.briefing ? (
-        <BriefingPanel symbol={asset.symbol} />
-      ) : (
-        <section className="desk-empty" id="briefing" aria-label="AI 브리핑">
-          <span className="desk-empty-label">공시 요약</span>
-          <h2>아직 공개된 브리핑이 없어요</h2>
-          <p>이 종목의 AI 브리핑은 아직 지원하지 않아요.</p>
-          <p>공개된 요약이 준비되면 원문과 함께 제공할게요.</p>
-        </section>
-      )}
-      {asset.investorUrl && (
-        <section className="desk-source" aria-label="기업 공식 자료">
-          <div>
-            <strong>기업 공식 자료</strong>
-            <p>{asset.name} 투자자 정보</p>
-          </div>
-          <a href={asset.investorUrl} target="_blank" rel="noopener noreferrer">
-            공식 IR 열기 ↗
-          </a>
-        </section>
-      )}
-      {asset.discussion && isRoomSymbol(asset.symbol) && (
-        <div className="desk-related">
-          <Link to={`/rooms/${asset.symbol}`}>
-            {asset.symbol} 토론방 미리보기 →
-          </Link>
-          <Link to={`/assets/${asset.symbol}/evidence`}>
-            {asset.symbol} 발표 근거 보기 →
-          </Link>
-        </div>
-      )}
-      {showChart && asset.chartSymbol && chartUrl && (
-        <section
-          className="desk-chart"
-          id="chart"
-          aria-labelledby="chart-title"
+      <nav className="desk-tabs" aria-label={`${asset.symbol} 콘텐츠`}>
+        <Link
+          to={`/assets/${asset.symbol}`}
+          aria-current={!conversation ? "page" : undefined}
         >
-          <div className="panel-title">
-            <h2 id="chart-title">주가 차트</h2>
-            <span>TradingView 제공</span>
-          </div>
-          <TradingViewChart
-            symbol={asset.symbol}
-            chartSymbol={asset.chartSymbol}
-          />
-          <p className="chart-caption">
-            차트 데이터와 표시 지연은 TradingView 및 거래소 기준입니다.{" "}
-            <a href={chartUrl} target="_blank" rel="noopener noreferrer">
-              차트가 보이지 않으면 TradingView에서 보기 ↗
-            </a>
-          </p>
-        </section>
+          인사이트
+        </Link>
+        <Link
+          to={
+            supported
+              ? `/rooms/${asset.symbol}`
+              : `/assets/${asset.symbol}?view=chat`
+          }
+          aria-current={conversation ? "page" : undefined}
+        >
+          채팅
+        </Link>
+      </nav>
+      {conversation ? (
+        supported && isRoomSymbol(asset.symbol) ? (
+          <RoomConversation key={asset.symbol} symbol={asset.symbol} />
+        ) : (
+          <section className="conversation-unavailable">
+            <h3>이 기업의 채팅은 아직 열리지 않았어요.</h3>
+            <p>목록에서 QQQ·SPY를 선택하면 시장 이야기를 나눌 수 있어요.</p>
+          </section>
+        )
+      ) : (
+        <>
+          {asset.briefing ? (
+            <BriefingPanel key={asset.symbol} symbol={asset.symbol} />
+          ) : (
+            <section className="desk-empty" aria-label="공시 요약">
+              <h3>아직 공개된 인사이트가 없어요.</h3>
+              <p>공시 요약이 공개되면 이곳에서 확인할 수 있어요.</p>
+            </section>
+          )}
+          {asset.investorUrl && (
+            <section className="desk-source" aria-label="기업 공식 자료">
+              <div>
+                <strong>기업 공식 자료</strong>
+                <p>{asset.name} 투자자 정보</p>
+              </div>
+              <a
+                href={asset.investorUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                공식 IR 열기 ↗
+              </a>
+            </section>
+          )}
+        </>
       )}
     </>
   );
@@ -106,20 +99,27 @@ export function AssetPage() {
     return (
       <InvestmentLayout>
         <section className="desk-empty">
-          <h2>종목 상세</h2>
+          <h2>기업 정보</h2>
           <p>
             {catalog.loading
-              ? "종목을 불러오고 있어요."
-              : "종목 정보를 확인하지 못했어요."}
+              ? "기업을 불러오고 있어요."
+              : "기업 정보를 확인하지 못했어요."}
           </p>
         </section>
       </InvestmentLayout>
     );
   const asset = catalog.instruments.find((i) => i.symbol === symbol);
-  if (!asset) return <Navigate to="/" replace />;
+  if (!asset) return <Navigate to="/insights" replace />;
   return (
     <InvestmentLayout symbol={asset.symbol}>
-      <AssetContent key={asset.symbol} asset={asset} showChart />
+      <AssetView asset={asset} />
     </InvestmentLayout>
+  );
+}
+import { useSearchParams } from "react-router";
+function AssetView({ asset }: { asset: Instrument }) {
+  const [params] = useSearchParams();
+  return (
+    <AssetContent asset={asset} conversation={params.get("view") === "chat"} />
   );
 }

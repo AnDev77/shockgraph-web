@@ -10,12 +10,15 @@ export function InvestmentLayout({
   children: ReactNode;
 }) {
   const catalog = useCatalog();
-  const detail = useLocation().pathname.startsWith("/assets/");
+  const location = useLocation();
+  const detail =
+    location.pathname.startsWith("/assets/") ||
+    location.pathname.startsWith("/rooms/");
   return (
     <div className={styles.workspace}>
       <header className={styles.title}>
-        <h1>기업 인사이트</h1>
-        <span>기업 정보 · 공시 요약</span>
+        <h1>인사이트</h1>
+        <span>기업을 고르고, 읽고, 대화하세요.</span>
       </header>
       <div
         className={styles.grid}
@@ -23,8 +26,8 @@ export function InvestmentLayout({
       >
         <section className={styles.catalog} aria-label="기업 목록">
           <div className={styles.listHeading}>
-            <h2>기업</h2>
-            <span>지원 기업</span>
+            <h2>기업 · 시장</h2>
+            <span>인사이트와 채팅</span>
           </div>
           {catalog.loading && <p role="status">종목 목록을 불러오고 있어요.</p>}
           {catalog.error && (
@@ -35,11 +38,15 @@ export function InvestmentLayout({
           )}
           <div role="group" aria-label="종목 선택">
             {catalog.instruments
-              .filter((i) => i.featured)
+              .filter((i) => i.featured || i.discussion)
               .map((item) => (
                 <Link
                   key={item.symbol}
-                  to={`/assets/${item.symbol}`}
+                  to={
+                    item.featured
+                      ? `/assets/${item.symbol}`
+                      : `/rooms/${item.symbol}`
+                  }
                   className={styles.row}
                   aria-label={`${item.symbol} ${item.name}`}
                   aria-current={symbol === item.symbol ? "page" : undefined}
@@ -49,27 +56,17 @@ export function InvestmentLayout({
                     <strong>{item.name}</strong>
                     <small>{item.symbol}</small>
                     <span className={styles.support}>
-                      {item.briefing
-                        ? "공시 요약 제공"
-                        : "기업 정보 · 공시 요약 준비 중"}
+                      {item.featured
+                        ? item.briefing
+                          ? "인사이트"
+                          : "인사이트 준비 중"
+                        : "시장 채팅"}
                     </span>
                   </span>
                   <span className={styles.arrow}>→</span>
                 </Link>
               ))}
           </div>
-          <section className={styles.market}>
-            <h2>시장 채팅</h2>
-            {catalog.instruments
-              .filter((i) => i.discussion && !i.featured)
-              .map((item) => (
-                <Link key={item.symbol} to={`/rooms/${item.symbol}`}>
-                  {item.symbol}
-                  <span>{item.name}</span>
-                  <span>↗</span>
-                </Link>
-              ))}
-          </section>
         </section>
         <div className={styles.main}>{children}</div>
       </div>

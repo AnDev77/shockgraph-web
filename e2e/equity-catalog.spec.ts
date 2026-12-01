@@ -1,25 +1,36 @@
 import { expect, test } from "@playwright/test";
 import { serveInstruments } from "./instruments-fixture";
-
-test("홈에서 세 대표 종목의 차트 출처와 공식 IR을 열 수 있다", async ({ page }) => {
-  // The browser checks the widget contract without depending on the external price feed.
-  await page.route("https://widgets.tradingview-widget.com/**", (route) => route.abort());
+test("기업 상세에서 원문과 채팅을 확인하고 차트 위젯을 호출하지 않는다", async ({
+  page,
+}) => {
   await serveInstruments(page);
-  await page.goto("/");
-  await page.getByRole("link", { name: /스페이스X/ }).click();
-  await expect(page).toHaveURL(/\/assets\/SPCX$/);
-  await expect(page.getByRole("link", { name: /공식 IR 열기/ })).toHaveAttribute("href", "https://ir.spacex.com/");
-  await expect(page.locator("tv-advanced-chart")).toHaveAttribute("symbol", "NASDAQ:SPCX");
-  await page.getByRole("navigation", { name: "주요 메뉴" }).getByRole("link", { name: "인사이트" }).click();
-  await page.getByRole("group", { name: "종목 선택" }).getByRole("link", { name: /CAMT/ }).click();
-  await expect(page).toHaveURL(/\/assets\/CAMT$/);
-  await expect(page.getByRole("link", { name: /공식 IR 열기/ })).toHaveAttribute("href", "https://www.camtek.com/investors/");
-  await expect(page.locator("tv-advanced-chart")).toHaveAttribute("symbol", "NASDAQ:CAMT");
-  await page.getByRole("navigation", { name: "주요 메뉴" }).getByRole("link", { name: "인사이트" }).click();
-  await page.getByRole("link", { name: /AVGO 브로드컴/ }).click();
-  await expect(page).toHaveURL(/\/assets\/AVGO$/);
-  await expect(page.getByRole("link", { name: /공식 IR 열기/ })).toHaveAttribute("href", "https://investors.broadcom.com/");
-  await expect(page.locator("tv-advanced-chart")).toHaveAttribute("symbol", "NASDAQ:AVGO");
-  await expect(page.getByRole("navigation", { name: "주요 메뉴" }).getByRole("link", { name: "토론" })).toHaveCount(0);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  const widgetRequests: string[] = [];
+  page.on("request", (request) => {
+    if (request.url().includes("tradingview"))
+      widgetRequests.push(request.url());
+  });
+  for (const [symbol, url] of [
+    ["CAMT", "https://www.camtek.com/investors/"],
+    ["SPCX", "https://ir.spacex.com/"],
+    ["AVGO", "https://investors.broadcom.com/"],
+  ] as const) {
+    await page.goto("/assets/" + symbol);
+    await expect(
+      page.getByRole("link", { name: /공식 IR 열기/ }),
+    ).toHaveAttribute("href", url);
+    await expect(page.locator("tv-advanced-chart")).toHaveCount(0);
+    await page
+      .getByRole("navigation", { name: symbol + " 콘텐츠" })
+      .getByRole("link", { name: "채팅", exact: true })
+      .click();
+    await expect(
+      page.getByText("이 기업의 채팅은 아직 열리지 않았어요."),
+    ).toBeVisible();
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+  }
+  expect(widgetRequests).toEqual([]);
 });
