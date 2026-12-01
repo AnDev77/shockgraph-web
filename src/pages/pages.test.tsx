@@ -21,13 +21,15 @@ function renderRoute(path: string) {
 
 test("홈은 종목 탐색과 공개 전 브리핑을 구분한다", () => {
   renderRoute("/");
-  expect(screen.getByRole("link", { name: /나스닥 100 ETF/ })).toHaveAttribute("href", "/assets/QQQ");
-  expect(screen.getByRole("link", { name: /S&P 500 ETF/ })).toHaveAttribute("href", "/assets/SPY");
+  expect(screen.getByRole("link", { name: /나스닥 100 ETF/ })).toHaveAttribute("href", "/rooms/QQQ");
+  expect(screen.getByRole("link", { name: /S&P 500 ETF/ })).toHaveAttribute("href", "/rooms/SPY");
   expect(screen.getByRole("link", { name: /스페이스X/ })).toHaveAttribute("href", "/assets/SPCX");
   expect(screen.getByRole("link", { name: /캠텍/ })).toHaveAttribute("href", "/assets/CAMT");
   expect(within(screen.getByRole("group", { name: "종목 선택" })).getAllByRole("link").map((link) => link.getAttribute("href")))
     .toEqual(["/assets/CAMT", "/assets/SPCX", "/assets/AVGO"]);
-  expect(screen.getByRole("link", { name: /FOMC/ })).toHaveAttribute("href", expect.stringContaining("federalreserve.gov"));
+  expect(screen.getAllByRole("navigation", { name: "주요 메뉴" })).toHaveLength(1);
+  expect(screen.getByRole("main")).toBeInTheDocument();
+  expect(screen.queryByText("공시의 핵심을 빠르게")).not.toBeInTheDocument();
   expect(screen.getByText("아직 공개된 브리핑이 없어요")).toBeInTheDocument();
 });
 
@@ -46,8 +48,8 @@ test.each([
 
 test("SPY 상세의 차트 출처와 토론 링크가 종목을 유지한다", () => {
   renderRoute("/assets/SPY");
-  expect(within(screen.getByRole("navigation", { name: "주요 메뉴" })).getByRole("link", { name: "토론" }))
-    .toHaveAttribute("href", "/rooms/SPY");
+  expect(within(screen.getByRole("navigation", { name: "주요 메뉴" })).getByRole("link", { name: "채팅" }))
+    .toHaveAttribute("href", "/chat");
   expect(screen.getByRole("heading", { name: "SPY" })).toBeInTheDocument();
   expect(screen.getByRole("link", { name: /SPY 토론방 미리보기/ })).toHaveAttribute("href", "/rooms/SPY");
   expect(screen.getByRole("link", { name: /SPY 발표 근거 보기/ })).toHaveAttribute("href", "/assets/SPY/evidence");
@@ -66,25 +68,22 @@ test("근거 화면은 공식 자료를 바꾸되 AI 해설과 위험 수치를 
   expect(screen.getByRole("link", { name: /노동통계국 발표 일정 열기/ }))
     .toHaveAttribute("href", expect.stringContaining("bls.gov"));
   expect(screen.getByText(/현재 AI가 작성한 요약이나 투자 판단은 제공하지 않습니다/)).toBeInTheDocument();
-  expect(screen.getByText(/독립 시험이 확인되기 전에는/)).toBeInTheDocument();
+  expect(screen.queryByText(/과거 반응과 위험/)).not.toBeInTheDocument();
 });
 
 test("지원하지 않는 종목의 근거 URL은 홈으로 이동한다", () => {
   renderRoute("/assets/INVALID/evidence");
-  expect(screen.getByRole("heading", { name: "종목 브리핑" })).toBeInTheDocument();
+  expect(screen.getByRole("heading", { name: "기업 인사이트" })).toBeInTheDocument();
 });
 
-test("상세 화면의 발표 메뉴가 홈의 공식 자료로 이동한다", () => {
-  const scrollIntoView = vi.fn();
-  Object.defineProperty(HTMLElement.prototype, "scrollIntoView", { configurable: true, value: scrollIntoView });
-  try {
-    renderRoute("/assets/SPY");
-    fireEvent.click(within(screen.getByRole("navigation", { name: "주요 메뉴" })).getByRole("link", { name: "발표" }));
-    expect(screen.getByRole("heading", { name: "공식 발표 일정" })).toBeInTheDocument();
-    expect(scrollIntoView).toHaveBeenCalledOnce();
-  } finally {
-    Reflect.deleteProperty(HTMLElement.prototype, "scrollIntoView");
-  }
+test("기업 검색은 지원 종목만 찾아 상세로 이동한다", () => {
+  renderRoute("/");
+  fireEvent.change(screen.getByRole("searchbox", { name: "기업 검색" }), { target: { value: "avgo" } });
+  const result = within(document.querySelector(".desk-search-results") as HTMLElement).getByRole("link");
+  expect(result).toHaveAttribute("href", "/assets/AVGO");
+  fireEvent.click(result);
+  expect(screen.getByRole("heading", { name: "AVGO" })).toBeInTheDocument();
+  expect(screen.getByRole("searchbox")).toHaveValue("");
 });
 
 test("종목방은 글쓰기 연결 전 상태를 명확히 표시한다", () => {
@@ -96,6 +95,6 @@ test("종목방은 글쓰기 연결 전 상태를 명확히 표시한다", () =>
 
 test("지원하지 않는 종목은 홈으로 이동한다", () => {
   renderRoute("/assets/<script>");
-  expect(screen.getByRole("heading", { name: "종목 브리핑" })).toBeInTheDocument();
+  expect(screen.getByRole("heading", { name: "기업 인사이트" })).toBeInTheDocument();
   expect(screen.queryByRole("heading", { name: "<script>" })).not.toBeInTheDocument();
 });

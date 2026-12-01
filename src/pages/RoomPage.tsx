@@ -83,7 +83,7 @@ function ValidRoomPage({ symbol }: { symbol: RoomSymbol }) {
     }
   }
 
-  return <main id="main" className="content room-view">
+  return <div className="content room-view">
     <header className="topbar"><Link className="back-link" to={`/assets/${symbol}`}>← {symbol}</Link><Brand small /></header>
     <div className="detail-head"><p className="eyebrow">종목별 대화</p>
       <h1>{symbol} 토론방</h1><p>공식 자료를 함께 보며 의견을 나눠요. 글은 투자 조언이 아닙니다.</p></div>
@@ -123,5 +123,5 @@ function ValidRoomPage({ symbol }: { symbol: RoomSymbol }) {
       <Link className="secondary-action" to={`/assets/${symbol}/evidence`}>{symbol} 발표 근거 보기 →</Link>
       <Link className="secondary-action" to={`/assets/${symbol}`}>{assets[symbol].symbol} 시장 흐름 보기 →</Link>
     </div></div>
-  </main>;
+  </div>;
 }

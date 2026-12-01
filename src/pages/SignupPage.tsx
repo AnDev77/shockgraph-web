@@ -58,7 +58,7 @@ export function SignupPage() {
       signup.mutate({ email: stage.email, proof: stage.proof, nickname: String(data.get("nickname")).trim(), password });
     }
   };
-  return <main id="main" className="content auth-view"><header className="topbar"><Brand small /><Link to={loginPath}>로그인</Link></header>
+  return <div className="content auth-view"><header className="topbar"><Brand small /><Link to={loginPath}>로그인</Link></header>
     <section className="auth-panel"><p className="eyebrow">ShockGraph 계정</p><h1>회원가입</h1>
       {!authEnabled() ? <p role="status">회원 기능을 연결하고 있습니다. 준비가 끝나면 이메일 인증으로 가입할 수 있어요.</p>
       : stage.step === "done" ? <div role="status"><h2>가입이 완료됐어요</h2><p>이메일과 비밀번호로 로그인해 주세요.</p><Link className="primary-action" to={loginPath}>로그인하기 →</Link></div>
@@ -76,5 +76,5 @@ export function SignupPage() {
         <p className="auth-notice">이메일 인증 후 10분 안에 가입해 주세요. 화면을 닫으면 다시 인증해야 합니다.</p>
       </>}
       {message && <p className="auth-message" role="status" aria-live="polite">{message}</p>}
-    </section></main>;
+    </section></div>;
 }
