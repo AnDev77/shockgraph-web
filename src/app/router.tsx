@@ -6,6 +6,8 @@ import { SignupPage } from "../pages/SignupPage";
 import { LoginPage } from "../pages/LoginPage";
 import { RoomPage } from "../pages/RoomPage";
 import { EvidencePage } from "../pages/EvidencePage";
+import { WatchlistPage } from "../pages/WatchlistPage";
+import { ChatPage } from "../pages/ChatPage";
 
 export const router = createBrowserRouter([{
   element: <AppLayout />,
@@ -13,6 +15,8 @@ export const router = createBrowserRouter([{
     { path: "/signup", element: <SignupPage /> },
     { path: "/login", element: <LoginPage /> },
     { path: "/", element: <HomePage /> },
+    { path: "/watchlist", element: <WatchlistPage /> },
+    { path: "/chat", element: <ChatPage /> },
     { path: "/assets/:symbol", element: <AssetPage /> },
     { path: "/assets/:symbol/evidence", element: <EvidencePage /> },
     { path: "/rooms/:symbol", element: <RoomPage /> },

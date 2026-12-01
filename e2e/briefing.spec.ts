@@ -32,7 +32,8 @@ test("종목 전환과 다시 확인 후 검증된 출처만 표시한다", asyn
   await page.getByText("출처 1개", { exact: true }).click();
   await expect(page.getByRole("link", { name: /합성 공시 ↗/ })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => innerWidth));
-  await page.getByRole("link", { name: /SPY S&P 500 ETF/ }).click();
+  await page.getByRole("searchbox", { name: "기업 검색" }).fill("SPY");
+  await page.locator(".desk-search-results").getByRole("link").click();
   await expect(page.getByText("이 종목의 AI 브리핑은 아직 지원하지 않아요.")).toBeVisible();
   expect(requests.every((path) => path.endsWith("/CAMT"))).toBe(true);
   await expect(page.getByText("합성 시험 문장")).toHaveCount(0);

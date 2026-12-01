@@ -24,18 +24,20 @@ test("기존 회원 목록을 건드리지 않고 브로드컴을 저장·삭제
   await page.getByLabel("비밀번호", { exact: true }).fill("password123");
   await page.getByRole("button", { name: "로그인하기" }).click();
   await expect(page.getByText("로그인했습니다.")).toBeVisible();
-  await page.getByRole("navigation", { name: "주요 메뉴" }).getByRole("link", { name: "홈" }).click();
+  await page.getByRole("navigation", { name: "주요 메뉴" }).getByRole("link", { name: "관심 기업" }).click();
   const myList = page.getByRole("region", { name: "내 관심 종목" });
   await expect(myList.getByRole("link")).toHaveCount(1);
   await expect(myList.getByRole("link")).toContainText("SPY");
   expect(writes).toEqual([]);
 
-  await page.getByRole("link", { name: /AVGO 브로드컴/ }).click();
+  await page.getByRole("navigation", { name: "주요 메뉴" }).getByRole("link", { name: "인사이트" }).click();
+  await page.getByRole("group", { name: "종목 선택" }).getByRole("link", { name: /AVGO/ }).click();
   await page.getByRole("button", { name: "관심 종목에 추가" }).click();
   await expect(page.getByRole("button", { name: "관심 종목에서 제거" })).toBeVisible();
-  await page.getByRole("navigation", { name: "주요 메뉴" }).getByRole("link", { name: "홈" }).click();
+  await page.getByRole("navigation", { name: "주요 메뉴" }).getByRole("link", { name: "관심 기업" }).click();
   await expect(myList.getByRole("link", { name: /AVGO/ })).toBeVisible();
-  await page.getByRole("link", { name: /AVGO 브로드컴/ }).click();
+  await page.getByRole("navigation", { name: "주요 메뉴" }).getByRole("link", { name: "인사이트" }).click();
+  await page.getByRole("group", { name: "종목 선택" }).getByRole("link", { name: /AVGO/ }).click();
   await page.getByRole("button", { name: "관심 종목에서 제거" }).click();
   await expect(page.getByRole("button", { name: "관심 종목에 추가" })).toBeVisible();
   expect(writes).toEqual(["PUT", "DELETE"]);

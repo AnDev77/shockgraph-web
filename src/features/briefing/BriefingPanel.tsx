@@ -33,7 +33,7 @@ function BriefingResult({ data }: { data: ReadyBriefing }) {
     {data.freshness === "stale" && <p className={styles.notice}>이전 브리핑입니다. 최신 자료가 반영되지 않았을 수 있어요.</p>}
     <h3>핵심 요약</h3>
     <Claims items={data.summary} citations={data.citations} />
-    <div className={styles.factors}>{groups.map(([title, items]) => <div key={title}>
+    <div className={styles.factors}>{groups.filter(([, items]) => items.length > 0).map(([title, items]) => <div key={title}>
       <h3>{title}</h3>
       {items.length ? <Claims items={items} citations={data.citations} /> : <p className={styles.muted}>표시할 근거가 없어요.</p>}
     </div>)}</div>
