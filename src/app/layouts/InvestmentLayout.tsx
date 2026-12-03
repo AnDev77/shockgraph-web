@@ -5,13 +5,16 @@ import styles from "./InvestmentLayout.module.css";
 export function InvestmentLayout({
   symbol,
   children,
+  detailView = false,
 }: {
   symbol?: string | undefined;
   children: ReactNode;
+  detailView?: boolean;
 }) {
   const catalog = useCatalog();
   const location = useLocation();
   const detail =
+    detailView ||
     location.pathname.startsWith("/assets/") ||
     location.pathname.startsWith("/rooms/");
   return (

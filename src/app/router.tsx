@@ -18,6 +18,17 @@ export const router = createBrowserRouter([
       { path: "/login", element: <LoginPage /> },
       { path: "/", element: <HomePage /> },
       { path: "/insights", element: <InsightsPage /> },
+      ...(import.meta.env.DEV
+        ? [
+            {
+              path: "/dev/insights/:symbol",
+              lazy: async () => ({
+                Component: (await import("../pages/InsightReviewPage"))
+                  .InsightReviewPage,
+              }),
+            },
+          ]
+        : []),
       { path: "/saved", element: <SavedInsightsPage /> },
       { path: "/saved/:id", element: <SavedInsightsPage /> },
       { path: "/watchlist", element: <WatchlistPage /> },

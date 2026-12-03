@@ -1,11 +1,13 @@
-import { readFile, stat } from "node:fs/promises";
+import { readFile, stat, readdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { stdout } from "node:process";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const html = await readFile(join(root, "dist/index.html"), "utf8");
-const references = [...html.matchAll(/(?:src|href)="(\/assets\/[^"]+\.(?:js|css))"/g)].map((match) => match[1]);
+const references = [
+  ...html.matchAll(/(?:src|href)="(\/assets\/[^"]+\.(?:js|css))"/g),
+].map((match) => match[1]);
 
 for (const extension of [".js", ".css"]) {
   if (!references.some((path) => path.endsWith(extension))) {
@@ -22,3 +24,20 @@ for (const reference of references) {
 }
 
 stdout.write(`빌드 HTML과 참조 자산 ${references.length}개를 확인했습니다.\n`);
+
+// Dev routes and editorial fixtures must never ship in the public bundle.
+for (const name of await readdir(join(root, "dist/assets"))) {
+  if (!name.endsWith(".js")) continue;
+  const code = await readFile(join(root, "dist/assets", name), "utf8");
+  if (
+    [
+      "review-camt-q3-2026",
+      "review-spcx-q3-2026",
+      "/dev/insights/",
+      "화면·데이터 규격 검토본",
+    ].some((marker) => code.includes(marker))
+  ) {
+    throw new Error(`개발용 인사이트가 공개 빌드에 포함됐습니다: ${name}`);
+  }
+}
+stdout.write("개발용 인사이트 fixture의 공개 빌드 제외를 확인했습니다.\n");
