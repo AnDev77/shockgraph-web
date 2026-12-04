@@ -65,3 +65,7 @@ SPCX 자료 발표일은 아직 대조하지 않아 null이다. generatedAt은 �
 
 로컬 구현 → check/test/build·브라우저 → push·PR·CI → 검증된 산출물 배포 순서를 따른다.
 이 개발용 화면만으로 첫 사용자 공개나 에이전트 완료를 선언하지 않는다.
+
+## 공개 조회 연결 2026-12-04
+
+새 웹 연결은 기존 VITE_INSTRUMENTS_API_BASE_URL의 호스트에서 v2를 유도한다. CAMT/SPCX 목록이 []면 legacy 패널/미공개 상태, HTTP/스키마 오류는 오류 상태다. fixture 또는 미승인 응답은 파서에서 거부한다. 고정 경로는 /assets/:symbol/insights/:publicationId이며 브라우저 사본은 별도 v2 저장 키로 버전·본문·수치·출처를 보관한다. 기존 v1 저장 사본은 유지한다. VITE_STRUCTURED_INSIGHTS_ENABLED=false는 중단 설정이다. 실제 운영 새 승인본 인수는 아직 미완료다.

@@ -5,6 +5,8 @@ import { isRoomSymbol } from "../features/market/assets";
 import { useCatalog, type Instrument } from "../features/market/catalog";
 import { Watchlist } from "../features/watchlist/Watchlist";
 import { RoomConversation } from "../features/chat/Conversation";
+import { PublishedInsights } from "../features/insights/PublishedInsights";
+import { structuredInsightsEnabled } from "../features/insights/api";
 export function AssetContent({
   asset,
   conversation = false,
@@ -14,6 +16,14 @@ export function AssetContent({
 }) {
   const catalog = useCatalog();
   const supported = asset.discussion && isRoomSymbol(asset.symbol);
+  const legacy = asset.briefing ? (
+    <BriefingPanel key={asset.symbol} symbol={asset.symbol} />
+  ) : (
+    <section className="desk-empty" aria-label="공시 요약">
+      <h3>아직 공개된 인사이트가 없어요.</h3>
+      <p>공시 요약이 공개되면 이곳에서 확인할 수 있어요.</p>
+    </section>
+  );
   return (
     <>
       <div className="desk-detail-bar">
@@ -64,13 +74,14 @@ export function AssetContent({
         )
       ) : (
         <>
-          {asset.briefing ? (
-            <BriefingPanel key={asset.symbol} symbol={asset.symbol} />
+          {structuredInsightsEnabled(asset.symbol) ? (
+            <PublishedInsights
+              key={asset.symbol}
+              symbol={asset.symbol}
+              fallback={legacy}
+            />
           ) : (
-            <section className="desk-empty" aria-label="공시 요약">
-              <h3>아직 공개된 인사이트가 없어요.</h3>
-              <p>공시 요약이 공개되면 이곳에서 확인할 수 있어요.</p>
-            </section>
+            legacy
           )}
           {asset.investorUrl && (
             <section className="desk-source" aria-label="기업 공식 자료">

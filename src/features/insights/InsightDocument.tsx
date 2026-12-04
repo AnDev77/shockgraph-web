@@ -42,7 +42,7 @@ export function InsightDocument({ insight }: { insight: Insight }) {
     );
   return (
     <article className={styles.document}>
-      {insight.fixture && (
+      {import.meta.env.DEV && insight.fixture && (
         <p className={styles.review} role="note">
           화면·데이터 규격 검토본 · 공개 승인 전 · AI 생성 결과 아님
         </p>

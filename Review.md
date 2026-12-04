@@ -184,3 +184,13 @@
 - 화면 검토: 데스크톱 CAMT·모바일 SPCX 캡처를 확인했다. 모바일에서 목록이 본문보다 먼저 나오던 문제를 detailView로 수정했다. 가로 넘침 없음 검사를 포함한다.
 - 미검증: 운영 생성 실패 원인 회수, 중요 재무 지표/위험 전수 대조, Java 계약 구현·원문 의미 검증, 실 Gemini 새 생성·승인·사용자 공개·Alpaca 두 종목 커버리지·AI 에이전트. Zod 참조 검사 통과를 수치 의미 검증으로 표현하지 않는다.
 - 설계·전체 계획: docs/structured-insight-contract.md, docs/camt-spcx-release-plan.md. 실제 프론트 계약과 후속 서버 인수 순서를 기록했다.
+
+## 2026-12-04 승인된 구조화 인사이트 공개 연결
+
+- 시작: 원격 main 5c69c6d, 열린 PR 없음. 기존 AGENTS.md 미커밋 변경 보존/제외. Java #52는 병합·ECR/SSM 배포됐으나 실제 새 Gemini 초안은 검증 거부로 미공개다.
+- 변경 구조: features/insights/api와 PublishedInsights가 기존 catalog 호스트의 v2 공개 GET을 사용한다. assets/:symbol/insights/:publicationId 고정 상세와 SavedInsightsPage의 새 구조화 사본 저장을 연결했다. 기존 v1 저장 자료는 별도 키로 보존한다.
+- 동작: CAMT/SPCX의 승인된 새 결과가 있으면 수치 표/설명/근거를 표시한다. 목록이 정상적으로 비어 있을 때만 기존 v1 패널 또는 미공개 상태로 돌아간다. 연결/형식 오류를 정상 빈 자료로 숨기지 않는다. VITE_STRUCTURED_INSIGHTS_ENABLED=false로 새 조회를 중단할 수 있다.
+- 저장: 이 브라우저에 최대 50개, 2MB 이내로 당시 표시 본문·수치·기간·출처·버전을 보관한다. 같은 버전의 바뀐 본문은 덮어쓰지 않는다. 계정 동기화나 철회 사본의 원격 삭제는 주장하지 않는다. 공개 상태 확인 링크를 제공한다.
+- 오류/수정: 기존 dev 표시 문구가 공용 컴포넌트를 통해 생산 bundle에 들어가 verify-dist가 실패했다. DEV 조건을 앞에 두어 공개 build에서 제거했다. 새 저장 자료가 있는데 빈 보관함을 표시하는 문제와 자료 갱신 후 이전 저장 링크가 남는 문제를 수정했다.
+- 검증: 로컬 check·단위 45개·build·verify-dist·직접 URL 16개 성공. 최초 전체 브라우저 26개 시나리오의 assertion 성공, 최종 변경 후 신규 desktop/mobile 저장·고정 링크 두 시나리오 성공 및 캡처 확인. Windows 러너 서버 정리는 지연되어 전체 정상 종료는 CI에서 재확인한다. 모의 API 자료는 운영 승인 자료가 아니다.
+- 미검증: 실제 운영 승인본의 새 API→웹 인수, 새 Gemini 내용 품질/승인과 SPCX 실자료는 별도다. production fixture 배포나 미승인 본문 공개는 없다. Java actual acceptance와 웹 개발/CI를 분리한다.

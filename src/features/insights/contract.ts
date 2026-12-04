@@ -27,6 +27,8 @@ const fact = z.object({
   unit: z.enum(["USD", "percent", "service_lines"]),
   scale: z.enum(["1", "1000000"]),
   display: z.string().min(1),
+  rawValue: z.string().max(200).optional(),
+  location: z.string().max(1000).optional(),
   periodStart: day.optional(),
   periodEnd: day,
   basis: z.enum(["GAAP", "NON_GAAP", "OPERATIONAL"]),
