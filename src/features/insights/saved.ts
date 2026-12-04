@@ -33,6 +33,8 @@ function write(items: Saved[]) {
 }
 export function savePublication(insight: Insight) {
   const validated = parseInsight(insight, insight.symbol);
+  if (validated.status !== "PUBLISHED")
+    throw new Error("공개된 본문만 저장할 수 있어요.");
   const items = read();
   const same = items.find(
     (item) =>

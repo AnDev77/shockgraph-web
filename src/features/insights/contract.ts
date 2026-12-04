@@ -24,7 +24,13 @@ const fact = z.object({
   label: z.string().min(1),
   metric: z.string().min(1),
   value: decimal,
-  unit: z.enum(["USD", "percent", "service_lines"]),
+  unit: z.enum([
+    "USD",
+    "percent",
+    "service_lines",
+    "USD_PER_SHARE",
+    "USD_PER_MONTH",
+  ]),
   scale: z.enum(["1", "1000000"]),
   display: z.string().min(1),
   rawValue: z.string().max(200).optional(),
@@ -33,6 +39,7 @@ const fact = z.object({
   periodEnd: day,
   basis: z.enum(["GAAP", "NON_GAAP", "OPERATIONAL"]),
   segment: z.string().min(1),
+  consolidationScope: z.enum(["CONSOLIDATED", "SEGMENT"]).optional(),
   kind: z.enum(["ACTUAL", "GUIDANCE"]),
   qualifier: z.enum(["EXACT", "APPROXIMATE", "GREATER_THAN"]),
   evidenceIds: z.array(id).min(1),
@@ -61,17 +68,31 @@ export const insightSchema = z
     reportPeriod: z.object({ label: z.string().min(1), start: day, end: day }),
     sourceDate: day.nullable(),
     generatedAt: z.iso.datetime({ offset: true }),
+    acceptedAt: z.iso.datetime({ offset: true }).optional(),
+    sourceCheckedAt: z.iso.datetime({ offset: true }).optional(),
+    approvedAt: z.iso.datetime({ offset: true }).optional(),
+    publishedAt: z.iso.datetime({ offset: true }).optional(),
+    supersedes: id.optional(),
+    withdrawalReason: z.string().max(500).optional(),
     status: z.enum(["PUBLISHED", "REVIEW", "WITHDRAWN"]),
-    facts: z.array(fact).max(50),
+    facts: z.array(fact).max(150),
     comparisons: z
       .array(
         z.object({
           label: z.string().min(1),
           currentFactId: id,
           previousFactId: id.optional(),
+          change: z
+            .object({
+              display: z.string().min(1).max(200),
+              value: decimal.optional(),
+              operation: z.string().min(1).max(200),
+              factIds: z.array(id).length(2),
+            })
+            .optional(),
         }),
       )
-      .max(20),
+      .max(75),
     sections: z
       .array(
         z.object({
@@ -81,7 +102,7 @@ export const insightSchema = z
         }),
       )
       .max(10),
-    evidence: z.array(evidence).min(1).max(50),
+    evidence: z.array(evidence).min(1).max(200),
   })
   .superRefine((value, ctx) => {
     const fail = (message: string) => ctx.addIssue({ code: "custom", message });
@@ -132,7 +153,29 @@ export const insightSchema = z
           current.kind !== previous.kind)
       )
         fail("비교 기준이 다릅니다");
+      const priorYear = (day: string) =>
+        `${Number(day.slice(0, 4)) - 1}${day.endsWith("-02-29") ? "-02-28" : day.slice(4)}`;
+      if (
+        previous &&
+        (previous.periodEnd !== priorYear(current.periodEnd) ||
+          (current.periodStart
+            ? previous.periodStart !== priorYear(current.periodStart)
+            : previous.periodStart !== undefined))
+      )
+        fail("비교 기간이 다릅니다");
+      if (
+        row.change &&
+        (!previous ||
+          row.change.factIds[0] !== current.id ||
+          row.change.factIds[1] !== previous.id)
+      )
+        fail("변화 수치의 계산 근거가 다릅니다");
     }
+    if (
+      value.status === "WITHDRAWN" &&
+      (value.facts.length || value.sections.length || value.comparisons.length)
+    )
+      fail("철회된 응답에 본문이 있습니다");
   });
 export type Insight = z.infer<typeof insightSchema>;
 
@@ -144,7 +187,10 @@ export function parseInsight(
 ): Insight {
   const result = insightSchema.parse(input);
   if (result.symbol !== symbol) throw new Error("기업이 일치하지 않습니다.");
-  if (publicResponse && (result.fixture || result.status !== "PUBLISHED"))
+  if (
+    publicResponse &&
+    (result.fixture || !["PUBLISHED", "WITHDRAWN"].includes(result.status))
+  )
     throw new Error("공개된 인사이트가 아닙니다.");
   return result;
 }

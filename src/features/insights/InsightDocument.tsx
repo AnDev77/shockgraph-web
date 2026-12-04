@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Insight } from "./contract";
 import styles from "./InsightDocument.module.css";
 
@@ -17,6 +17,17 @@ function period(fact: Insight["facts"][number]) {
 
 export function InsightDocument({ insight }: { insight: Insight }) {
   const [selected, setSelected] = useState<string | null>(null);
+  const [allMetrics, setAllMetrics] = useState(false);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const trigger = useRef<HTMLButtonElement | null>(null);
+  useEffect(() => {
+    if (selected && !dialog.current?.open) dialog.current?.showModal();
+    if (!selected && dialog.current?.open) dialog.current.close();
+  }, [selected]);
+  const openSource = (id: string, button: HTMLButtonElement) => {
+    trigger.current = button;
+    setSelected(id);
+  };
   const facts = new Map(insight.facts.map((fact) => [fact.id, fact]));
   const evidence = new Map(insight.evidence.map((item) => [item.id, item]));
   const source = selected ? evidence.get(selected) : undefined;
@@ -28,7 +39,7 @@ export function InsightDocument({ insight }: { insight: Insight }) {
         className={styles.reference}
         aria-expanded={selected === id}
         aria-controls="insight-evidence"
-        onClick={() => setSelected(selected === id ? null : id)}
+        onClick={(event) => openSource(id, event.currentTarget)}
       >
         근거 {insight.evidence.findIndex((item) => item.id === id) + 1}
       </button>
@@ -38,6 +49,7 @@ export function InsightDocument({ insight }: { insight: Insight }) {
       <section className={styles.document}>
         <h2>공개가 철회된 인사이트입니다.</h2>
         <p>이 버전의 본문은 제공하지 않습니다.</p>
+        {insight.withdrawalReason && <p>{insight.withdrawalReason}</p>}
       </section>
     );
   return (
@@ -78,39 +90,78 @@ export function InsightDocument({ insight }: { insight: Insight }) {
                 <th scope="col">지표</th>
                 <th scope="col">이번 기간</th>
                 <th scope="col">전년 동기</th>
+                <th scope="col">변화</th>
               </tr>
             </thead>
             <tbody>
-              {insight.comparisons.map((row) => {
-                const current = facts.get(row.currentFactId)!;
-                const previous = row.previousFactId
-                  ? facts.get(row.previousFactId)
-                  : undefined;
-                return (
-                  <tr key={row.currentFactId}>
-                    <th scope="row">
-                      {row.label}
-                      <small>{basis[current.basis]}</small>
-                    </th>
-                    {[current, previous].map((fact, index) => (
-                      <td key={index}>
-                        {fact ? (
+              {insight.comparisons
+                .slice(0, allMetrics ? undefined : 8)
+                .map((row) => {
+                  const current = facts.get(row.currentFactId)!;
+                  const previous = row.previousFactId
+                    ? facts.get(row.previousFactId)
+                    : undefined;
+                  return (
+                    <tr key={row.currentFactId}>
+                      <th scope="row">
+                        {row.label}
+                        <small>{basis[current.basis]}</small>
+                      </th>
+                      {[current, previous].map((fact, index) => (
+                        <td key={index}>
+                          {fact ? (
+                            <>
+                              <button
+                                className={styles.valueButton}
+                                onClick={(event) =>
+                                  openSource(
+                                    fact.evidenceIds[0]!,
+                                    event.currentTarget,
+                                  )
+                                }
+                              >
+                                {fact.display}
+                              </button>
+                              <small>{period(fact)}</small>
+                              {refs(fact.evidenceIds)}
+                            </>
+                          ) : (
+                            <span>확인된 비교값 없음</span>
+                          )}
+                        </td>
+                      ))}
+                      <td>
+                        {row.change ? (
                           <>
-                            <strong>{fact.display}</strong>
-                            <small>{period(fact)}</small>
-                            {refs(fact.evidenceIds)}
+                            <strong>{row.change.display}</strong>
+                            <small>
+                              {row.change.operation.startsWith("(current-")
+                                ? "공시 수치로 계산 · 소수 첫째 자리 반올림"
+                                : row.change.display.endsWith("%p")
+                                  ? "퍼센트포인트 차이"
+                                  : "전년 동기 비교"}
+                            </small>
                           </>
                         ) : (
-                          <span>확인된 비교값 없음</span>
+                          <span>계산 가능한 변화 없음</span>
                         )}
                       </td>
-                    ))}
-                  </tr>
-                );
-              })}
+                    </tr>
+                  );
+                })}
             </tbody>
           </table>
         </div>
+        {insight.comparisons.length > 8 && (
+          <button
+            className={styles.close}
+            onClick={() => setAllMetrics(!allMetrics)}
+          >
+            {allMetrics
+              ? "주요 지표만 보기"
+              : `추가 지표 ${insight.comparisons.length - 8}개 보기`}
+          </button>
+        )}
       </section>
       {insight.sections.map((section) => (
         <section className={styles.section} key={section.id}>
@@ -141,11 +192,19 @@ export function InsightDocument({ insight }: { insight: Insight }) {
           ))}
         </section>
       ))}
-      <aside
+      <p className={styles.description}>
+        숫자나 ‘근거’를 누르면 해당 값과 문장의 원문 위치를 확인할 수 있어요.
+      </p>
+      <dialog
+        ref={dialog}
         className={styles.evidence}
         id="insight-evidence"
         aria-label="선택한 근거"
-        aria-live="polite"
+        onClose={() => {
+          setSelected(null);
+          trigger.current?.focus();
+        }}
+        onCancel={() => setSelected(null)}
       >
         {source ? (
           <>
@@ -165,8 +224,11 @@ export function InsightDocument({ insight }: { insight: Insight }) {
             표나 설명의 ‘근거’를 누르면 원문의 위치와 내용을 확인할 수 있어요.
           </p>
         )}
-      </aside>
+      </dialog>
       <footer className={styles.footer}>
+        {insight.acceptedAt && <p>SEC 접수 {insight.acceptedAt}</p>}
+        {insight.sourceCheckedAt && <p>자료 확인 {insight.sourceCheckedAt}</p>}
+        {insight.publishedAt && <p>검토 후 공개 {insight.publishedAt}</p>}
         <p>
           원문{" "}
           {new Set(insight.evidence.map((item) => item.sourceVersionId)).size}개

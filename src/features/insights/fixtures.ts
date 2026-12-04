@@ -420,6 +420,338 @@ const spcx: Insight = {
     },
   ],
 };
+// Full P0 review examples. Source-audited figures, authored explanations; never model output or production data.
+const prior = { periodStart: "2025-07-01", periodEnd: "2025-09-30" };
+for (const [
+  id,
+  metric,
+  current,
+  previous,
+  display,
+  previousDisplay,
+  accounting,
+] of [
+  [
+    "op",
+    "operating_income",
+    "39.8",
+    "31.8",
+    "3,980만 달러",
+    "3,180만 달러",
+    "GAAP",
+  ],
+  [
+    "adjusted-op",
+    "operating_income",
+    "47.5",
+    "37.6",
+    "4,750만 달러",
+    "3,760만 달러",
+    "NON_GAAP",
+  ],
+  [
+    "net",
+    "net_income",
+    "42.8",
+    "-53.2",
+    "4,280만 달러",
+    "-5,320만 달러",
+    "GAAP",
+  ],
+  [
+    "adjusted-net",
+    "net_income",
+    "50.3",
+    "40.9",
+    "5,030만 달러",
+    "4,090만 달러",
+    "NON_GAAP",
+  ],
+] as const) {
+  camt.facts.push(
+    fact(id, metric, current, display, accounting, "profit"),
+    fact(
+      `${id}-prior`,
+      metric,
+      previous,
+      previousDisplay,
+      accounting,
+      "profit",
+      prior,
+    ),
+  );
+  camt.comparisons.push({
+    label: metric === "operating_income" ? "영업이익" : "순이익",
+    currentFactId: id,
+    previousFactId: `${id}-prior`,
+  });
+}
+for (const [id, current, previous, accounting] of [
+  ["eps", "0.84", "-1.16", "GAAP"],
+  ["adjusted-eps", "0.99", "0.82", "NON_GAAP"],
+] as const) {
+  camt.facts.push(
+    fact(
+      id,
+      "eps_diluted",
+      current,
+      `${current} 달러/주`,
+      accounting,
+      "profit",
+      { unit: "USD_PER_SHARE", scale: "1" },
+    ),
+    fact(
+      `${id}-prior`,
+      "eps_diluted",
+      previous,
+      `${previous} 달러/주`,
+      accounting,
+      "profit",
+      { ...prior, unit: "USD_PER_SHARE", scale: "1" },
+    ),
+  );
+  camt.comparisons.push({
+    label: "희석 주당순이익",
+    currentFactId: id,
+    previousFactId: `${id}-prior`,
+  });
+}
+camt.facts.push(
+  fact("cash", "operating_cash_flow", "71.1", "7,110만 달러", "GAAP", "profit"),
+);
+camt.comparisons.push({ label: "영업현금흐름", currentFactId: "cash" });
+camt.facts.push(
+  fact(
+    "annual-guidance",
+    "revenue",
+    "595",
+    "약 5억 9,500만 달러",
+    "GAAP",
+    "outlook",
+    {
+      kind: "GUIDANCE",
+      qualifier: "APPROXIMATE",
+      periodStart: "2026-01-01",
+      periodEnd: "2026-12-31",
+    },
+  ),
+  fact(
+    "next-year-guidance",
+    "revenue",
+    "800",
+    "8억 달러 초과",
+    "GAAP",
+    "outlook",
+    {
+      kind: "GUIDANCE",
+      qualifier: "GREATER_THAN",
+      periodStart: "2027-01-01",
+      periodEnd: "2027-12-31",
+    },
+  ),
+);
+camt.comparisons[0]!.change = {
+  display: "28.0%",
+  value: "28.0",
+  operation: "(current-previous)/previous*100; HALF_UP 1 decimal",
+  factIds: ["revenue", "revenue-prior"],
+};
+camt.comparisons[1]!.change = {
+  display: "0.0%p",
+  value: "0.0",
+  operation: "PERCENTAGE_POINT_DIFFERENCE",
+  factIds: ["margin", "margin-prior"],
+};
+camt.comparisons[2]!.change = {
+  display: "-0.4%p",
+  value: "-0.4",
+  operation: "PERCENTAGE_POINT_DIFFERENCE",
+  factIds: ["adjusted-margin", "adjusted-margin-prior"],
+};
+camt.sections[0]!.claims.push({
+  id: "profit-cash",
+  kind: "FACT",
+  text: "GAAP 영업이익은 3,980만 달러, 순이익은 4,280만 달러입니다. 전년 순손실에서 흑자로 전환했으며 희석 주당순이익은 0.84달러입니다. 분기 영업현금흐름은 7,110만 달러입니다.",
+  factIds: ["op", "op-prior", "net", "net-prior", "eps", "eps-prior", "cash"],
+  evidenceIds: ["profit"],
+});
+camt.sections[1]!.claims[0]!.text =
+  "회사는 2026년 4분기 매출 약 1억 8,000만 달러, 연간 약 5억 9,500만 달러, 2027년 매출 8억 달러 초과를 전망했습니다. 모두 회사가 제시한 전망이며 확정 실적과 구분합니다.";
+camt.sections[1]!.claims[0]!.factIds.push(
+  "annual-guidance",
+  "next-year-guidance",
+);
+camt.sections[2]!.claims[1] = {
+  id: "risks",
+  kind: "FACT",
+  text: "회사는 중동 분쟁, 공급망·해운 차질, 무역 규제와 환율 변동을 위험 요인으로 제시했습니다. 발표 수치는 잠정 미감사 결과입니다.",
+  factIds: [],
+  evidenceIds: ["risk"],
+};
+camt.evidence.push(
+  {
+    id: "profit",
+    sourceVersionId: camt.evidence[0]!.sourceVersionId,
+    title: "캠텍 이익과 현금흐름",
+    url: camtUrl,
+    location:
+      "Third Quarter Financial Results / net income, diluted EPS, operating cash flow",
+    excerpt:
+      "GAAP 영업이익 39.8m/31.8m, 순이익 42.8m/-53.2m, 희석 EPS 0.84/-1.16 USD. non-GAAP 순이익 50.3m/40.9m, EPS 0.99/0.82 USD. 당분기 영업현금흐름 71.1m USD. (한국어 대조 메모)",
+  },
+  {
+    id: "risk",
+    sourceVersionId: camt.evidence[0]!.sourceVersionId,
+    title: "캠텍 위험과 공시 조건",
+    url: camtUrl,
+    location: "Forward-looking statements / preliminary unaudited results",
+    excerpt:
+      "중동 분쟁·해운과 공급망·수출입 규제·환율 위험. 잠정 미감사 실적이라는 조건을 확인한다. (한국어 대조 메모)",
+  },
+);
+for (const [id, metric, current, previous, display, oldDisplay] of [
+  [
+    "op",
+    "operating_income",
+    "2791",
+    "-273",
+    "27억 9,100만 달러",
+    "-2억 7,300만 달러",
+  ],
+  [
+    "net",
+    "net_income",
+    "4404",
+    "-1054",
+    "44억 400만 달러",
+    "-10억 5,400만 달러",
+  ],
+] as const) {
+  spcx.facts.push(
+    fact(id, metric, current, display, "GAAP", "results"),
+    fact(`${id}-prior`, metric, previous, oldDisplay, "GAAP", "results", prior),
+  );
+  spcx.comparisons.push({
+    label: metric === "operating_income" ? "연결 영업이익" : "연결 순이익",
+    currentFactId: id,
+    previousFactId: `${id}-prior`,
+    change: {
+      display: "흑자 전환",
+      operation: "LOSS_TO_PROFIT",
+      factIds: [id, `${id}-prior`],
+    },
+  });
+}
+spcx.facts.push(
+  fact(
+    "cash",
+    "operating_cash_flow",
+    "13097",
+    "130억 9,700만 달러",
+    "GAAP",
+    "cash",
+    { periodStart: "2026-01-01" },
+  ),
+  fact(
+    "cash-prior",
+    "operating_cash_flow",
+    "4120",
+    "41억 2,000만 달러",
+    "GAAP",
+    "cash",
+    { periodStart: "2025-01-01", periodEnd: "2025-09-30" },
+  ),
+  fact(
+    "ppe-cash",
+    "ppe_cash_outflow",
+    "-48069",
+    "-480억 6,900만 달러",
+    "GAAP",
+    "cash",
+    { periodStart: "2026-01-01" },
+  ),
+  fact(
+    "capex",
+    "capital_expenditure",
+    "19593",
+    "195억 9,300만 달러",
+    "GAAP",
+    "capex",
+  ),
+);
+spcx.comparisons.push(
+  {
+    label: "영업현금흐름 · 9개월 누적",
+    currentFactId: "cash",
+    previousFactId: "cash-prior",
+  },
+  { label: "유형자산 취득 현금유출 · 9개월 누적", currentFactId: "ppe-cash" },
+  { label: "회사 보고 자본지출 · 분기", currentFactId: "capex" },
+);
+spcx.sections[0]!.claims.push({
+  id: "profit-cash",
+  kind: "FACT",
+  text: "분기 연결 영업이익은 27억 9,100만 달러, 순이익은 44억 400만 달러로 전년 손실에서 흑자로 전환했습니다. 영업현금흐름 130억 9,700만 달러는 9개월 누적이므로 분기 실적과 구분합니다.",
+  factIds: ["op", "op-prior", "net", "net-prior", "cash", "cash-prior"],
+  evidenceIds: ["results", "cash"],
+});
+spcx.sections[1]!.claims.push({
+  id: "investment-basis",
+  kind: "FACT",
+  text: "분기 회사 보고 자본지출 195억 9,300만 달러와 9개월 유형자산 취득 현금유출 480억 6,900만 달러는 기간과 측정 기준이 서로 다른 지표입니다.",
+  factIds: ["capex", "ppe-cash"],
+  evidenceIds: ["capex", "cash"],
+});
+spcx.sections[2]!.claims[0]!.text =
+  "이 화면의 수치 예시는 회사의 향후 실적 전망을 확정하지 않습니다. 공개용 실제 초안은 사업 위험과 경영진 발언의 근거를 별도로 검토해야 합니다.";
+spcx.evidence.push(
+  {
+    id: "cash",
+    sourceVersionId: spcx.evidence[0]!.sourceVersionId,
+    title: "스페이스X 현금흐름",
+    url: spcxUrl,
+    location:
+      "Consolidated Statements of Cash Flows / nine months ended September 30",
+    excerpt:
+      "2026/2025년 9개월 영업현금흐름 13,097m/4,120m USD. 2026년 유형자산 취득 현금유출 48,069m USD. (한국어 대조 메모)",
+  },
+  {
+    id: "capex",
+    sourceVersionId: spcx.evidence[0]!.sourceVersionId,
+    title: "스페이스X 회사 보고 자본지출",
+    url: spcxUrl,
+    location:
+      "Reportable Segment Information / three months ended September 30 / Capital expenditures",
+    excerpt:
+      "분기 사업부별 회사 보고 자본지출 합계 19,593m USD. 현금흐름표의 누적 현금 지출과 동일한 지표로 간주하지 않는다. (한국어 대조 메모)",
+  },
+);
+camt.evidence.find((e) => e.id === "outlook")!.location =
+  "Forward-Looking Expectations / quarterly and annual management outlook";
+camt.evidence.find((e) => e.id === "outlook")!.excerpt =
+  "2026년 4분기 약 180m, 연간 약 595m, 2027년 800m USD 초과 매출 전망. 수주잔고와 영업 파이프라인은 서로 구분한다. (한국어 대조 메모)";
+spcx.evidence[0]!.excerpt =
+  "2026/2025년 분기 매출 14,575m/5,576m, 영업이익 2,791m/-273m, 순이익 4,404m/-1,054m USD. 희석 EPS 0.35/-0.36 USD. (한국어 대조 메모)";
+spcx.facts.push(
+  fact("eps", "eps_diluted", "0.35", "0.35 달러/주", "GAAP", "results", {
+    unit: "USD_PER_SHARE",
+    scale: "1",
+  }),
+  fact(
+    "eps-prior",
+    "eps_diluted",
+    "-0.36",
+    "-0.36 달러/주",
+    "GAAP",
+    "results",
+    { ...prior, unit: "USD_PER_SHARE", scale: "1" },
+  ),
+);
+spcx.comparisons.push({
+  label: "희석 주당순이익",
+  currentFactId: "eps",
+  previousFactId: "eps-prior",
+});
 export const reviewInsights = {
   CAMT: parseInsight(camt, "CAMT", false),
   SPCX: parseInsight(spcx, "SPCX", false),

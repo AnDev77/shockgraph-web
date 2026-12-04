@@ -39,6 +39,8 @@ export async function listInsights(symbol: string, signal: AbortSignal) {
   if (input === null || !Array.isArray(input) || input.length > 20)
     throw new Error("인사이트 목록을 확인하지 못했어요.");
   const items = input.map((item) => parseInsight(item, symbol));
+  if (items.some((item) => item.status !== "PUBLISHED"))
+    throw new Error("공개 목록에 잘못된 상태가 있습니다.");
   if (new Set(items.map((item) => item.publicationId)).size !== items.length)
     throw new Error("중복된 인사이트입니다.");
   return items;
@@ -49,5 +51,9 @@ export async function getInsight(
   signal: AbortSignal,
 ) {
   const input = await read(`insights/${encodeURIComponent(id)}`, signal);
-  return input === null ? null : parseInsight(input, symbol);
+  if (input === null) return null;
+  const result = parseInsight(input, symbol);
+  if (result.publicationId !== id)
+    throw new Error("인사이트 버전이 일치하지 않습니다.");
+  return result;
 }

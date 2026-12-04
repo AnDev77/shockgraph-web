@@ -65,17 +65,33 @@
 }
 .tableWrap th {
   text-align: left;
-  width: 30%;
+  width: 25%;
   font-weight: 550;
 }
 .tableWrap td {
   text-align: right;
-  width: 35%;
+  width: 25%;
   font-variant-numeric: tabular-nums;
 }
 .tableWrap td strong {
   display: block;
   font-weight: 650;
+}
+.valueButton {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 650;
+  text-align: right;
+  padding: 0;
+  text-decoration: underline dotted #9baac0;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.valueButton:focus-visible {
+  outline: 2px solid #2857c8;
+  outline-offset: 4px;
 }
 .tableWrap small,
 .guidance small {
@@ -129,15 +145,27 @@
   font-size: 20px;
 }
 .evidence {
+  box-sizing: border-box;
+  max-width: 100vw;
   background: #f6f8fb;
   padding: 20px;
   border-radius: 8px;
-  margin-top: 28px;
+  position: fixed;
+  inset: 60px 16px 16px auto;
+  margin: 0;
+  width: min(460px, calc(100vw - 32px));
+  max-height: calc(100dvh - 76px);
+  overflow-y: auto;
+  border: 1px solid #dce3ee;
+  box-shadow: 0 12px 48px #17233426;
   font-size: 14px;
 }
 .evidence h3 {
   margin: 6px 0;
   font-size: 16px;
+}
+.evidence::backdrop {
+  background: #17233435;
 }
 .excerpt {
   border-left: 2px solid #c8d2e1;
@@ -167,6 +195,12 @@
   clip-path: inset(50%);
 }
 @media (max-width: 640px) {
+  .evidence {
+    inset: auto 0 0;
+    width: 100%;
+    max-height: 75dvh;
+    border-radius: 16px 16px 0 0;
+  }
   .document {
     padding: 18px 14px;
   }

@@ -65,4 +65,30 @@ describe("구조화 인사이트의 공개 경계", () => {
     input.evidence[0]!.url = "https://example.com/filing";
     expect(() => parseInsight(input, "CAMT", false)).toThrow();
   });
+  it("계산된 변화는 같은 행의 두 원자료를 참조해야 한다", () => {
+    const input = structuredClone(reviewInsights.CAMT);
+    input.comparisons[0]!.change = {
+      display: "28.0%",
+      value: "28.0",
+      operation: "(current-previous)/previous*100; HALF_UP 1 decimal",
+      factIds: ["revenue", "revenue-prior"],
+    };
+    expect(
+      parseInsight(input, "CAMT", false).comparisons[0]?.change?.display,
+    ).toBe("28.0%");
+    input.comparisons[0]!.change!.factIds = ["margin", "margin-prior"];
+    expect(() => parseInsight(input, "CAMT", false)).toThrow();
+  });
+  it("철회 상태는 본문 없는 응답으로만 받는다", () => {
+    const input = {
+      ...reviewInsights.CAMT,
+      fixture: false,
+      status: "WITHDRAWN",
+      facts: [],
+      comparisons: [],
+      sections: [],
+      withdrawalReason: "비교 기간 재검토",
+    };
+    expect(parseInsight(input, "CAMT").status).toBe("WITHDRAWN");
+  });
 });

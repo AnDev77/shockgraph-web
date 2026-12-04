@@ -26,6 +26,13 @@ export function PublishedInsights({
     staleTime: 30_000,
     retry: false,
   });
+  const latest = useQuery({
+    queryKey: ["structured-insights", symbol, "latest"],
+    queryFn: ({ signal }) => listInsights(symbol, signal),
+    enabled: Boolean(publicationId),
+    staleTime: 30_000,
+    retry: false,
+  });
   if (query.isPending) return <p role="status">인사이트를 불러오고 있어요.</p>;
   if (query.isError)
     return (
@@ -53,6 +60,8 @@ export function PublishedInsights({
         )}
       </>
     );
+  if (selected.status === "WITHDRAWN")
+    return <InsightDocument insight={selected} />;
   return (
     <>
       <div className="insight-save">
@@ -87,6 +96,21 @@ export function PublishedInsights({
           이 버전의 고정 링크 ↗
         </Link>
         <span>버전 {selected.revision}</span>
+        {publicationId &&
+          latest.data?.[0] &&
+          latest.data[0].publicationId !== selected.publicationId &&
+          latest.data[0].generatedAt > selected.generatedAt && (
+            <Link
+              to={`/assets/${symbol}/insights/${latest.data[0].publicationId}`}
+            >
+              이 기업의 새 인사이트 보기 →
+            </Link>
+          )}
+        {selected.supersedes && (
+          <Link to={`/assets/${symbol}/insights/${selected.supersedes}`}>
+            이전 공개 버전 →
+          </Link>
+        )}
       </div>
       <InsightDocument key={selected.publicationId} insight={selected} />
       {!publicationId && items.length > 1 && (

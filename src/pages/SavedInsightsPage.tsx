@@ -6,7 +6,7 @@ import {
   removePublication,
   useSavedPublications,
 } from "../features/insights/saved";
-import { InsightDocument } from "../features/insights/InsightDocument";
+import { SavedPublicationView } from "../features/insights/SavedPublicationView";
 export function SavedInsightsPage() {
   const saved = useSavedInsights();
   const publications = useSavedPublications();
@@ -31,13 +31,7 @@ export function SavedInsightsPage() {
         publication ? (
           <article className="saved-document">
             <Link to="/saved">← 보관함</Link>
-            <p>저장본 · 현재 공개 상태와 다를 수 있어요.</p>
-            <InsightDocument insight={publication.insight} />
-            <Link
-              to={`/assets/${publication.insight.symbol}/insights/${publication.insight.publicationId}`}
-            >
-              공개 상태 확인 →
-            </Link>
+            <SavedPublicationView insight={publication.insight} />
           </article>
         ) : selected ? (
           <article className="saved-document">
