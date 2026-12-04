@@ -2,11 +2,18 @@ import { useState } from "react";
 import { Link, useParams } from "react-router";
 import { BriefingDocument } from "../features/briefing/BriefingPanel";
 import { removeInsight, useSavedInsights } from "../features/saved/storage";
+import {
+  removePublication,
+  useSavedPublications,
+} from "../features/insights/saved";
+import { SavedPublicationView } from "../features/insights/SavedPublicationView";
 export function SavedInsightsPage() {
   const saved = useSavedInsights();
+  const publications = useSavedPublications();
   const { id } = useParams();
   const [error, setError] = useState("");
   const selected = saved.items.find((i) => i.id === id);
+  const publication = publications.items.find((item) => item.id === id);
   return (
     <section className="saved-page">
       <header className="saved-heading">
@@ -18,9 +25,15 @@ export function SavedInsightsPage() {
         </small>
       </header>
       {saved.error && <p role="alert">{saved.error}</p>}
+      {publications.error && <p role="alert">{publications.error}</p>}
       {error && <p role="alert">{error}</p>}
       {id ? (
-        selected ? (
+        publication ? (
+          <article className="saved-document">
+            <Link to="/saved">← 보관함</Link>
+            <SavedPublicationView insight={publication.insight} />
+          </article>
+        ) : selected ? (
           <article className="saved-document">
             <Link to="/saved">← 보관함</Link>
             <header>
@@ -79,13 +92,46 @@ export function SavedInsightsPage() {
           ))}
         </div>
       ) : (
-        !saved.error && (
+        !saved.error &&
+        publications.items.length === 0 &&
+        !publications.error && (
           <div className="saved-empty">
             <h2>아직 저장한 인사이트가 없어요.</h2>
             <p>읽다가 다시 보고 싶은 내용이 있다면 저장해 두세요.</p>
             <Link to="/insights">인사이트 둘러보기 →</Link>
           </div>
         )
+      )}
+      {!id && publications.items.length > 0 && (
+        <div className="saved-list">
+          {publications.items.map((item) => (
+            <article key={item.id}>
+              <Link to={`/saved/${item.id}`}>
+                <span>
+                  {item.insight.symbol} · {item.insight.reportPeriod.label}
+                </span>
+                <h2>{item.insight.title}</h2>
+                <small>
+                  버전 {item.insight.revision} · 저장{" "}
+                  {new Date(item.savedAt).toLocaleDateString("ko-KR")}
+                </small>
+              </Link>
+              <button
+                onClick={() => {
+                  try {
+                    removePublication(item.id);
+                    setError("");
+                  } catch {
+                    setError("저장 취소를 완료하지 못했어요.");
+                  }
+                }}
+                aria-label={`${item.insight.symbol} 저장 취소`}
+              >
+                저장 취소
+              </button>
+            </article>
+          ))}
+        </div>
       )}
     </section>
   );

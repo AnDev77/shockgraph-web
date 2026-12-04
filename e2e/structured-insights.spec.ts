@@ -12,7 +12,7 @@ test("기업별 수치·근거와 자료 부족을 확인한다", async ({ page 
     .getByRole("button", { name: "근거 1", exact: true })
     .first()
     .click();
-  const evidence = page.getByRole("complementary", { name: "선택한 근거" });
+  const evidence = page.getByRole("dialog", { name: "선택한 근거" });
   await expect(evidence).toContainText("Third Quarter 2026 Financial Results");
   await expect(evidence.getByRole("link")).toHaveAttribute(
     "href",
@@ -20,6 +20,7 @@ test("기업별 수치·근거와 자료 부족을 확인한다", async ({ page 
   );
   await expect(page.getByText(/원문 1개/)).toBeVisible();
   await page.screenshot({ path: info.outputPath("camt.png"), fullPage: true });
+  await page.keyboard.press("Escape");
   await page.getByRole("link", { name: "스페이스X 검토" }).click();
   await expect(
     page.getByRole("heading", {
@@ -28,9 +29,19 @@ test("기업별 수치·근거와 자료 부족을 확인한다", async ({ page 
   ).toBeVisible();
   await expect(page.getByRole("table")).toContainText("1,360만 회선");
   await expect(page.getByRole("table")).toContainText("월 69달러");
+  await expect(evidence).not.toBeVisible();
+  await page
+    .getByRole("button", { name: "근거 1", exact: true })
+    .first()
+    .click();
   await expect(evidence).not.toContainText(
     "Third Quarter 2026 Financial Results",
   );
+  await expect(evidence.getByRole("link")).toHaveAttribute(
+    "href",
+    /sec.gov\/Archives\/edgar\/data\/1181412/,
+  );
+  await page.keyboard.press("Escape");
   await page.screenshot({ path: info.outputPath("spcx.png"), fullPage: true });
   expect(
     await page.evaluate(

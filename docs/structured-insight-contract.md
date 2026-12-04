@@ -65,3 +65,15 @@ SPCX 자료 발표일은 아직 대조하지 않아 null이다. generatedAt은 �
 
 로컬 구현 → check/test/build·브라우저 → push·PR·CI → 검증된 산출물 배포 순서를 따른다.
 이 개발용 화면만으로 첫 사용자 공개나 에이전트 완료를 선언하지 않는다.
+
+## 공개 조회 연결 2026-12-04
+
+새 웹 연결은 기존 VITE_INSTRUMENTS_API_BASE_URL의 호스트에서 v2를 유도한다. CAMT/SPCX 목록이 []면 legacy 패널/미공개 상태, HTTP/스키마 오류는 오류 상태다. fixture 또는 미승인 응답은 파서에서 거부한다. 고정 경로는 /assets/:symbol/insights/:publicationId이며 브라우저 사본은 별도 v2 저장 키로 버전·본문·수치·출처를 보관한다. 기존 v1 저장 사본은 유지한다. VITE_STRUCTURED_INSIGHTS_ENABLED=false는 중단 설정이다. 실제 운영 새 승인본 인수는 아직 미완료다.
+
+## 계획 대조 보완 계약
+
+Java가 value/period/계산 참조를 완성한 text를 반환한다. 브라우저는 금융 산술을 다시 수행하지 않는다. unit은 USD/percent/service_lines 외에 USD_PER_SHARE와 USD_PER_MONTH를 구분한다. comparisons.change의 display/value/operation/factIds는 서버 계산 결과와 수식·반올림을 전달하며 같은 비교 행의 두 입력을 참조해야 한다. 회계 기준·사업부·실적/전망뿐 아니라 실제 전년 같은 기간인지도 확인한다.
+
+facts 최대150·comparisons 최대75·evidence 최대200은 이 계약의 유한한 전송 예산이다. 수치 근거와 검색 근거는 각각 정확한 위치/발췌를 제공하고 독립 원문 수는 sourceVersionId로 중복 제거한다. 주요 8개 행 다음 지표는 펼쳐 볼 수 있으며 저장 사본에는 전체 자료를 보존한다.
+
+acceptedAt/sourceCheckedAt/approvedAt/publishedAt와 supersedes는 선택 필드로 이전 승인본 읽기 호환을 유지한다. 서버의 WITHDRAWN 응답은 facts/comparisons/sections가 비어 있어야 하고 저장할 수 없다. 저장 화면은 해당 고정 ID의 상태를 재조회해 철회를 경고하되 로컬 당시 사본을 자동으로 덮어쓰거나 삭제하지 않는다. 상태 확인 실패/404를 정상 공개나 철회로 단정하지 않는다.

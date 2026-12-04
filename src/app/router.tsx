@@ -9,6 +9,7 @@ import { EvidencePage } from "../pages/EvidencePage";
 import { WatchlistPage } from "../pages/WatchlistPage";
 import { InsightsPage } from "../pages/InsightsPage";
 import { SavedInsightsPage } from "../pages/SavedInsightsPage";
+import { PublishedInsightPage } from "../pages/PublishedInsightPage";
 
 export const router = createBrowserRouter([
   {
@@ -34,6 +35,10 @@ export const router = createBrowserRouter([
       { path: "/watchlist", element: <WatchlistPage /> },
       { path: "/chat", element: <Navigate to="/rooms/QQQ" replace /> },
       { path: "/assets/:symbol", element: <AssetPage /> },
+      {
+        path: "/assets/:symbol/insights/:publicationId",
+        element: <PublishedInsightPage />,
+      },
       { path: "/assets/:symbol/evidence", element: <EvidencePage /> },
       { path: "/rooms/:symbol", element: <RoomPage /> },
       { path: "*", element: <HomePage /> },
