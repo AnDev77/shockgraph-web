@@ -1,0 +1,227 @@
+.daily-document {
+  color: #1c2533;
+  padding: 24px 0 28px;
+  border-bottom: 1px solid #e8ecf1;
+}
+.daily-heading {
+  display: flex;
+  gap: 18px;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+.daily-eyebrow {
+  font-size: 12px;
+  font-weight: 650;
+  color: #657288;
+  letter-spacing: 0.02em;
+}
+.daily-heading h3 {
+  font-size: 24px;
+  line-height: 1.4;
+  margin: 10px 0 24px;
+  letter-spacing: -0.04em;
+}
+.daily-review {
+  white-space: nowrap;
+  font-size: 11px;
+  color: #53677b;
+  background: #f1f5f8;
+  padding: 6px 9px;
+  border-radius: 6px;
+}
+.daily-market {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.35fr;
+  gap: 12px;
+  padding: 20px 0;
+  margin: 0;
+  border-block: 1px solid #e8ecf1;
+}
+.daily-market dt {
+  font-size: 11px;
+  color: #6b7688;
+  line-height: 1.6;
+}
+.daily-market dd {
+  font-size: 23px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  margin: 8px 0 0;
+  letter-spacing: -0.03em;
+}
+.daily-market [data-direction="UP"] dd {
+  color: #d54b52;
+}
+.daily-market [data-direction="DOWN"] dd {
+  color: #3568ca;
+}
+.daily-basis {
+  font-size: 11px;
+  color: #778396;
+  line-height: 1.7;
+  margin: 10px 0 28px;
+}
+.daily-section {
+  margin: 28px 0;
+}
+.daily-section h4,
+.daily-sources h4 {
+  font-size: 14px;
+  margin: 0 0 14px;
+}
+.daily-claim {
+  margin: 16px 0 21px;
+}
+.daily-claim p {
+  font-size: 14px;
+  line-height: 1.9;
+  margin: 7px 0;
+  color: #344054;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.daily-strength {
+  font-size: 11px;
+  font-weight: 650;
+  color: #56708f;
+}
+.daily-citations {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.daily-citations button {
+  border: 0;
+  background: #f2f5f9;
+  color: #596a80;
+  font-size: 10px;
+  padding: 5px 7px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.daily-sources {
+  padding-top: 20px;
+  border-top: 1px solid #edf0f4;
+}
+.daily-sources details {
+  padding: 12px 0;
+  border-bottom: 1px solid #edf0f4;
+}
+.daily-sources summary {
+  font-size: 12px;
+  line-height: 1.7;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.daily-source-role {
+  display: block;
+  font-size: 10px;
+  color: #66768c;
+  margin: 14px 0 8px;
+}
+.daily-sources blockquote {
+  border-left: 2px solid #cbd6e3;
+  padding: 8px 12px;
+  margin: 8px 0;
+  color: #5c6b7e;
+  background: #f9fafc;
+  white-space: pre-wrap;
+  line-height: 1.8;
+  font-size: 12px;
+}
+.daily-sources p,
+.daily-sources a,
+.daily-footer {
+  font-size: 11px;
+  line-height: 1.8;
+  color: #778396;
+}
+.daily-sources a,
+.daily-footer a {
+  color: #3568ca;
+}
+.daily-footer {
+  padding-top: 20px;
+}
+.daily-footer p {
+  margin: 5px 0;
+}
+.daily-notice {
+  background: #faf6eb;
+  color: #766335;
+  font-size: 12px;
+  line-height: 1.8;
+  padding: 10px 12px;
+  border-radius: 6px;
+}
+.daily-state {
+  padding: 24px 0;
+  border-bottom: 1px solid #edf0f4;
+  color: #778396;
+  font-size: 12px;
+  line-height: 1.9;
+}
+.daily-state h3 {
+  font-size: 14px;
+  font-weight: 600;
+  color: #5b687b;
+  margin: 0 0 7px;
+}
+.daily-state p {
+  margin: 5px 0;
+}
+.daily-state button {
+  font-size: 12px;
+  border: 0;
+  background: #f1f5fb;
+  padding: 7px 10px;
+  cursor: pointer;
+}
+.daily-citations button:focus-visible,
+.daily-sources summary:focus-visible {
+  outline: 2px solid #3568ca;
+  outline-offset: 3px;
+}
+@media (max-width: 600px) {
+  .daily-heading h3 {
+    font-size: 21px;
+  }
+  .daily-review {
+    font-size: 10px;
+  }
+  .daily-market {
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  .daily-market div:last-child {
+    grid-column: 1/-1;
+  }
+  .daily-market dd {
+    font-size: 22px;
+  }
+  .daily-claim p {
+    font-size: 14px;
+  }
+  .daily-document {
+    padding-top: 18px;
+  }
+  .daily-heading {
+    gap: 8px;
+  }
+}
+.daily-footer button {
+  border: 1px solid #dae3ef;
+  background: #fff;
+  color: #3568ca;
+  font: inherit;
+  padding: 7px 11px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.daily-footer button:hover {
+  background: #f4f7fc;
+}
+.daily-footer button:focus-visible {
+  outline: 2px solid #3568ca;
+  outline-offset: 3px;
+}
