@@ -34,6 +34,8 @@ for (const name of await readdir(join(root, "dist/assets"))) {
       "review-camt-q3-2026",
       "review-spcx-q3-2026",
       "/dev/insights/",
+      "Synthetic company update",
+      "시험용 기업 소식과 주가 흐름",
       "화면·데이터 규격 검토본",
     ].some((marker) => code.includes(marker))
   ) {

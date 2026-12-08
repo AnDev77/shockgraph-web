@@ -206,3 +206,7 @@
 - 미검증: 운영 Java의 실제 새 승인본과 종단 인수·Gemini 품질/사람 승인·배포. 로컬 모의 API와 CI 성공을 해당 완료로 대체하지 않는다. 기존 AGENTS.md 미커밋 변경은 보존·커밋 제외한다.
 
 최종 로컬 기록: check·Vitest47·build·verify-dist·직접 URL16 통과. fixture 확장 뒤 전체 Playwright desktop/mobile 26개 시나리오의 assertion 성공을 insight-plan-web-browser-final.log에서 확인했다. Windows webServer 정리 대기로 러너의 정상 종료는 확인하지 못했으며 CI Linux 결과로 별도 확인한다. 수치·근거 dialog·저장 사본 화면을 시각 확인했고 개발 fixture의 운영 bundle 제외도 통과했다.
+
+## 2026-12-08 뉴스·등락 근거·저장본
+
+[기능 리뷰](docs/reviews/daily-news-insights-review.md): 기존 기업 상세에 Java 승인 Daily만 연결했다. 종가·등락률·거래량과 뉴스/과거 배경/근거 강도·시각·출처를 표시하고 고정 링크·브라우저 사본·철회를 확인한다. 로컬 check/54단위/build/dist와 desktop/mobile30개 통과. 합성 응답의 브라우저 시험과 실제 공개 운영을 구분한다.

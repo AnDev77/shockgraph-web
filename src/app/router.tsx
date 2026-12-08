@@ -10,6 +10,8 @@ import { WatchlistPage } from "../pages/WatchlistPage";
 import { InsightsPage } from "../pages/InsightsPage";
 import { SavedInsightsPage } from "../pages/SavedInsightsPage";
 import { PublishedInsightPage } from "../pages/PublishedInsightPage";
+import { DailyPublicationPage } from "../pages/DailyPublicationPage";
+import { SavedDailyPage } from "../features/daily/SavedDaily";
 
 export const router = createBrowserRouter([
   {
@@ -31,10 +33,15 @@ export const router = createBrowserRouter([
           ]
         : []),
       { path: "/saved", element: <SavedInsightsPage /> },
+      { path: "/saved/daily/:id", element: <SavedDailyPage /> },
       { path: "/saved/:id", element: <SavedInsightsPage /> },
       { path: "/watchlist", element: <WatchlistPage /> },
       { path: "/chat", element: <Navigate to="/rooms/QQQ" replace /> },
       { path: "/assets/:symbol", element: <AssetPage /> },
+      {
+        path: "/assets/:symbol/daily/:publicationId",
+        element: <DailyPublicationPage />,
+      },
       {
         path: "/assets/:symbol/insights/:publicationId",
         element: <PublishedInsightPage />,

@@ -14,6 +14,19 @@ const entries = [
 ] as const;
 
 export async function serveInstruments(page: Page, camtBriefing = false) {
+  await page.route("**/api/v1/daily-briefings/*", (route) =>
+    route.fulfill({
+      json: {
+        schemaVersion: 1,
+        symbol: route.request().url().split("/").pop(),
+        status: "UNAVAILABLE",
+        briefing: null,
+      },
+    }),
+  );
+  await page.route("**/api/v1/daily-publications/*", (route) =>
+    route.fulfill({ status: 404 }),
+  );
   await page.route("**/api/v2/instruments/*/insights", (route) =>
     route.fulfill({ json: [] }),
   );
