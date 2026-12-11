@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "dev:local-news": "vite --config vite.local-news.config.mjs",
     "build": "tsc --noEmit && vite build",
     "verify:dist": "node scripts/verify-dist.mjs",
     "smoke:routes": "node scripts/smoke-routes.mjs",

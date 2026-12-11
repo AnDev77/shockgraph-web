@@ -1,5 +1,15 @@
 # 공시 조회 기간 명시와 저장 사본 — 2026-12-01
 
+## 2026-12-11 — 증분 뉴스 PARTIAL과 로컬 Java 연결
+
+DailyPanel의 PARTIAL 문구를 시세만이 아닌 뉴스·시세 준비 상태로 수정했다. `vite.local-news.config.mjs`와 `npm run dev:local-news`에서만 127.0.0.1:5173의 `/api`를 Java 18090으로 전달한다. Windows에서는 WSL `--exec curl`의 인자 배열(셸 없음)로 공개 GET만 전달하고 10초/300KB 한도·고정 loopback origin·API 경로·405 쓰기 차단을 적용한다. Linux에서는 기존 TCP proxy다. 같은 출처 조회를 유지하며 브라우저에 Alpaca/Gemini 키를 전달하지 않는다. 기본/공개 빌드나 API 계약·기존 왼쪽 바/기업 목록/인사이트·채팅·보관 기능은 변경하지 않았다.
+
+check·단위54·build·dist 검증, 데스크톱/모바일 브라우저30개가 통과했다. 최종 로컬 설정으로 check/54/build/dist를 다시 통과했다. fixture routing 없이 실제 WSL Java→Vite→Chromium에서 CAMT/SPCX의 UNAVAILABLE와 미승인 안내를 확인했고 로컬 POST405도 확인했다. 실제 뉴스 승인본의 내용/화면 인수는 아직 아니다. 원격 CI/GitHub/Actions·Vercel 배포는 하지 않았다. 단위·브라우저 fixture를 실제 뉴스 인수로 세지 않는다. Java의 증분 선택 고정·숫자/등락 설명은 별도 Java 기능 리뷰를 따른다.
+
+직접 스타일 변경은 없고 문구/로컬 실행 경로만 보완했다. 현재 번들 크기 500KB 안내와 기존 HydrateFallback 경고가 남으며 검증은 성공했다.
+
+발견/수정: WSL API 자체 health는 UP인데 Windows loopback TCP 연결은 거부돼 proxy502가 발생했다. 전역 WSL 설정/공개 bind를 바꾸지 않고 명시적 개발 명령에 위 읽기 경로를 추가했다. 상태 분리용 줄바꿈이 WSL 인자 전달에서 소실되는 문제는 고정 ASCII marker와 정수 상태 검사로 수정했다. Node 타입을 브라우저 시험에 함께 로딩했을 때 타이머 반환형 충돌이 발생해 개발 설정을 mjs로 분리하고 추가 타입 의존성은 제거했다. package-lock/tsconfig에는 변경이 없다. 실제 제공자 키가 없는 상태이므로 종가/요약을 만들어서 표시하지 않았다.
+
 - 운영에서 확인한 CAMT 최신 공시는 11월 4일 접수 건이며 현재 7일 조회에서 제외된다. 실제 Java 승인 연결을 검증하면서 30일 근거를 최근 7일 자료로 표시하지 않도록 기간 선택을 추가했다.
 - BriefingPanel이 URL의 window=30d를 명시적으로 선택할 때만 30일 API를 호출한다. 기본 7일 조회는 유지하고 기간별 쿼리 캐시를 분리한다. 부족/오류 안내에도 선택한 기간을 표시한다.
 - api/schemas는 30일 요청의 조회 기간을 사본 메타데이터에 보관한다. BriefingDocument는 저장 당시 기간을 표시하며 기존 기간 없는 사본은 이전 계약인 7일로 읽는다. 출처 접수일과 오래됨 경고는 그대로 표시한다. 기간 선택으로 서버에서 미승인 초안을 공개하지 않는다.

@@ -71,7 +71,7 @@ export function DailyDocument({
       )}
       {p.dataStatus === "PARTIAL" && (
         <p className="daily-notice">
-          일부 시세 자료가 부족해요. 확인된 항목만 표시했어요.
+          일부 뉴스나 시세 자료가 아직 준비되지 않았어요. 확인된 근거만 표시했어요.
         </p>
       )}
       <dl className="daily-market">
