@@ -2,6 +2,8 @@
 
 ## 2026-12-11 — 증분 뉴스 PARTIAL과 로컬 Java 연결
 
+후속 사용자 지시로 검증 후 feature branch push가 허용됐다. 재검증 check/54단위/build/dist·직접URL16개·desktop/mobile30개가 통과했다. 첫 npm test는 작업 폴더 권한 EPERM으로 시작하지 못했고 허용된 실행 경로에서 다시 실행해 통과했다. Java v8의 실제 새 이미지를 연결해 fixture routing 없이 CAMT/SPCX의 UNAVAILABLE를 다시 확인했다. 실제 SPCX Gemini 초안은 Java의 REVIEW에 있고 공개 승인/게시한 화면은 아니다. 현재 소스에는 추가 UI 변경이 없다. 기존 remote feature branch의 동일 구현 커밋과 이력을 합치며 PARTIAL의 옛 '시세만 부족' 문구 충돌은 검증된 최신 '뉴스나 시세 준비 상태' 문구로 유지했고 합친 뒤 전체 Git tree가 기존 검증본과 동일함을 확인했다. Actions 수동 실행·PR/병합·운영/Vercel 승격은 하지 않는다. 원격 push 결과는 작업 공간 종료 기록에서 확인한다.
+
 DailyPanel의 PARTIAL 문구를 시세만이 아닌 뉴스·시세 준비 상태로 수정했다. `vite.local-news.config.mjs`와 `npm run dev:local-news`에서만 127.0.0.1:5173의 `/api`를 Java 18090으로 전달한다. Windows에서는 WSL `--exec curl`의 인자 배열(셸 없음)로 공개 GET만 전달하고 10초/300KB 한도·고정 loopback origin·API 경로·405 쓰기 차단을 적용한다. Linux에서는 기존 TCP proxy다. 같은 출처 조회를 유지하며 브라우저에 Alpaca/Gemini 키를 전달하지 않는다. 기본/공개 빌드나 API 계약·기존 왼쪽 바/기업 목록/인사이트·채팅·보관 기능은 변경하지 않았다.
 
 check·단위54·build·dist 검증, 데스크톱/모바일 브라우저30개가 통과했다. 최종 로컬 설정으로 check/54/build/dist를 다시 통과했다. fixture routing 없이 실제 WSL Java→Vite→Chromium에서 CAMT/SPCX의 UNAVAILABLE와 미승인 안내를 확인했고 로컬 POST405도 확인했다. 실제 뉴스 승인본의 내용/화면 인수는 아직 아니다. 원격 CI/GitHub/Actions·Vercel 배포는 하지 않았다. 단위·브라우저 fixture를 실제 뉴스 인수로 세지 않는다. Java의 증분 선택 고정·숫자/등락 설명은 별도 Java 기능 리뷰를 따른다.
