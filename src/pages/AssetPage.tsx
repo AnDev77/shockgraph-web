@@ -7,6 +7,7 @@ import { Watchlist } from "../features/watchlist/Watchlist";
 import { RoomConversation } from "../features/chat/Conversation";
 import { PublishedInsights } from "../features/insights/PublishedInsights";
 import { structuredInsightsEnabled } from "../features/insights/api";
+import { DailyPanel } from "../features/daily/DailyPanel";
 export function AssetContent({
   asset,
   conversation = false,
@@ -74,6 +75,7 @@ export function AssetContent({
         )
       ) : (
         <>
+          <DailyPanel key={`daily-${asset.symbol}`} symbol={asset.symbol} />
           {structuredInsightsEnabled(asset.symbol) ? (
             <PublishedInsights
               key={asset.symbol}

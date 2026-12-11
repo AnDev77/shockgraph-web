@@ -7,9 +7,12 @@ import {
   useSavedPublications,
 } from "../features/insights/saved";
 import { SavedPublicationView } from "../features/insights/SavedPublicationView";
+import { DailySavedList } from "../features/daily/SavedDaily";
+import { useSavedDaily } from "../features/daily/saved";
 export function SavedInsightsPage() {
   const saved = useSavedInsights();
   const publications = useSavedPublications();
+  const daily = useSavedDaily();
   const { id } = useParams();
   const [error, setError] = useState("");
   const selected = saved.items.find((i) => i.id === id);
@@ -94,6 +97,7 @@ export function SavedInsightsPage() {
       ) : (
         !saved.error &&
         publications.items.length === 0 &&
+        daily.items.length === 0 &&
         !publications.error && (
           <div className="saved-empty">
             <h2>아직 저장한 인사이트가 없어요.</h2>
@@ -133,6 +137,7 @@ export function SavedInsightsPage() {
           ))}
         </div>
       )}
+      {!id && <DailySavedList />}
     </section>
   );
 }

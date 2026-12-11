@@ -1,5 +1,17 @@
 # 공시 조회 기간 명시와 저장 사본 — 2026-12-01
 
+## 2026-12-11 — 증분 뉴스 PARTIAL과 로컬 Java 연결
+
+후속 사용자 지시로 검증 후 feature branch push가 허용됐다. 재검증 check/54단위/build/dist·직접URL16개·desktop/mobile30개가 통과했다. 첫 npm test는 작업 폴더 권한 EPERM으로 시작하지 못했고 허용된 실행 경로에서 다시 실행해 통과했다. Java v8의 실제 새 이미지를 연결해 fixture routing 없이 CAMT/SPCX의 UNAVAILABLE를 다시 확인했다. 실제 SPCX Gemini 초안은 Java의 REVIEW에 있고 공개 승인/게시한 화면은 아니다. 현재 소스에는 추가 UI 변경이 없다. 기존 remote feature branch의 동일 구현 커밋과 이력을 합치며 PARTIAL의 옛 '시세만 부족' 문구 충돌은 검증된 최신 '뉴스나 시세 준비 상태' 문구로 유지했고 합친 뒤 전체 Git tree가 기존 검증본과 동일함을 확인했다. Actions 수동 실행·PR/병합·운영/Vercel 승격은 하지 않는다. 원격 push 결과는 작업 공간 종료 기록에서 확인한다.
+
+DailyPanel의 PARTIAL 문구를 시세만이 아닌 뉴스·시세 준비 상태로 수정했다. `vite.local-news.config.mjs`와 `npm run dev:local-news`에서만 127.0.0.1:5173의 `/api`를 Java 18090으로 전달한다. Windows에서는 WSL `--exec curl`의 인자 배열(셸 없음)로 공개 GET만 전달하고 10초/300KB 한도·고정 loopback origin·API 경로·405 쓰기 차단을 적용한다. Linux에서는 기존 TCP proxy다. 같은 출처 조회를 유지하며 브라우저에 Alpaca/Gemini 키를 전달하지 않는다. 기본/공개 빌드나 API 계약·기존 왼쪽 바/기업 목록/인사이트·채팅·보관 기능은 변경하지 않았다.
+
+check·단위54·build·dist 검증, 데스크톱/모바일 브라우저30개가 통과했다. 최종 로컬 설정으로 check/54/build/dist를 다시 통과했다. fixture routing 없이 실제 WSL Java→Vite→Chromium에서 CAMT/SPCX의 UNAVAILABLE와 미승인 안내를 확인했고 로컬 POST405도 확인했다. 실제 뉴스 승인본의 내용/화면 인수는 아직 아니다. 원격 CI/GitHub/Actions·Vercel 배포는 하지 않았다. 단위·브라우저 fixture를 실제 뉴스 인수로 세지 않는다. Java의 증분 선택 고정·숫자/등락 설명은 별도 Java 기능 리뷰를 따른다.
+
+직접 스타일 변경은 없고 문구/로컬 실행 경로만 보완했다. 현재 번들 크기 500KB 안내와 기존 HydrateFallback 경고가 남으며 검증은 성공했다.
+
+발견/수정: WSL API 자체 health는 UP인데 Windows loopback TCP 연결은 거부돼 proxy502가 발생했다. 전역 WSL 설정/공개 bind를 바꾸지 않고 명시적 개발 명령에 위 읽기 경로를 추가했다. 상태 분리용 줄바꿈이 WSL 인자 전달에서 소실되는 문제는 고정 ASCII marker와 정수 상태 검사로 수정했다. Node 타입을 브라우저 시험에 함께 로딩했을 때 타이머 반환형 충돌이 발생해 개발 설정을 mjs로 분리하고 추가 타입 의존성은 제거했다. package-lock/tsconfig에는 변경이 없다. 실제 제공자 키가 없는 상태이므로 종가/요약을 만들어서 표시하지 않았다.
+
 - 운영에서 확인한 CAMT 최신 공시는 11월 4일 접수 건이며 현재 7일 조회에서 제외된다. 실제 Java 승인 연결을 검증하면서 30일 근거를 최근 7일 자료로 표시하지 않도록 기간 선택을 추가했다.
 - BriefingPanel이 URL의 window=30d를 명시적으로 선택할 때만 30일 API를 호출한다. 기본 7일 조회는 유지하고 기간별 쿼리 캐시를 분리한다. 부족/오류 안내에도 선택한 기간을 표시한다.
 - api/schemas는 30일 요청의 조회 기간을 사본 메타데이터에 보관한다. BriefingDocument는 저장 당시 기간을 표시하며 기존 기간 없는 사본은 이전 계약인 7일로 읽는다. 출처 접수일과 오래됨 경고는 그대로 표시한다. 기간 선택으로 서버에서 미승인 초안을 공개하지 않는다.
@@ -206,3 +218,7 @@
 - 미검증: 운영 Java의 실제 새 승인본과 종단 인수·Gemini 품질/사람 승인·배포. 로컬 모의 API와 CI 성공을 해당 완료로 대체하지 않는다. 기존 AGENTS.md 미커밋 변경은 보존·커밋 제외한다.
 
 최종 로컬 기록: check·Vitest47·build·verify-dist·직접 URL16 통과. fixture 확장 뒤 전체 Playwright desktop/mobile 26개 시나리오의 assertion 성공을 insight-plan-web-browser-final.log에서 확인했다. Windows webServer 정리 대기로 러너의 정상 종료는 확인하지 못했으며 CI Linux 결과로 별도 확인한다. 수치·근거 dialog·저장 사본 화면을 시각 확인했고 개발 fixture의 운영 bundle 제외도 통과했다.
+
+## 2026-12-08 뉴스·등락 근거·저장본
+
+[기능 리뷰](docs/reviews/daily-news-insights-review.md): 기존 기업 상세에 Java 승인 Daily만 연결했다. 종가·등락률·거래량과 뉴스/과거 배경/근거 강도·시각·출처를 표시하고 고정 링크·브라우저 사본·철회를 확인한다. 로컬 check/54단위/build/dist와 desktop/mobile30개 통과. 합성 응답의 브라우저 시험과 실제 공개 운영을 구분한다.
